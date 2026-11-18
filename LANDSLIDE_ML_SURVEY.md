@@ -2,7 +2,7 @@
 
 ## Abstract
 
-Machine learning (ML) is widely used to analyze landslide inventories, terrain and environmental predictors, and event reports. The term “landslide prediction” can refer to distinct tasks: susceptibility mapping estimates relative spatial propensity, hazard analysis also considers occurrence time or magnitude, risk analysis incorporates exposure and vulnerability, and event classification assigns labels to already-recorded events. This focused narrative survey summarizes common ML approaches, validation concerns, and evaluation measures for landslide research. It accompanies an illustrative experiment on South Asian records from the Global Landslide Catalog (GLC): four classifiers distinguish recorded events with fatalities from events with an explicitly reported zero fatality count, while K-means and agglomerative clustering group event coordinates. In the fixed stratified split, the decision tree has the highest fatal-class recall and F1-score, while k-nearest neighbors (k-NN) has the highest ROC-AUC. Three-cluster K-means has a silhouette score of 0.607, compared with 0.573 for hierarchical clustering. These results demonstrate an analysis workflow, not an operational hazard model. The project’s global source file ends in 2017, its filtered South Asia subset ends in October 2016, and the 345 records with unknown fatality counts are excluded from classification.
+Machine learning (ML) is widely used to analyze landslide inventories, terrain and environmental predictors, and event reports. The term “landslide prediction” can refer to distinct tasks: susceptibility mapping estimates relative spatial propensity, hazard analysis also considers occurrence time or magnitude, risk analysis incorporates exposure and vulnerability, and event classification assigns labels to already-recorded events. This focused narrative survey summarizes common ML approaches, validation concerns, and evaluation measures for landslide research. It accompanies an illustrative experiment on South Asian records from the Global Landslide Catalog (GLC): the scientific objective is to compare fatal/non-fatal classification of recorded events against a majority-class baseline, not to predict future events. Four classifiers are tuned on training-only cross-validation and evaluated on a separate held-out test set; the decision tree has the highest fatal-class recall, F1-score, and ROC-AUC in this run. Three-cluster K-means has a silhouette score of 0.607, compared with 0.573 for hierarchical clustering. These results demonstrate an analysis workflow, not an operational hazard model. The project’s global source file ends in 2017, its filtered South Asia subset ends in October 2016, and the 345 records with unknown fatality counts are excluded from classification.
 
 **Keywords:** landslides, machine learning, susceptibility, event classification, clustering, South Asia, Global Landslide Catalog
 
@@ -23,7 +23,13 @@ The distinction between prediction targets is central. A model trained only on r
 
 These are not interchangeable. In particular, a high spatial-cluster density is not a calibrated probability of slope failure, and a fatal/non-fatal classifier is not a susceptibility map. Reichenbach et al. review statistically based susceptibility models and emphasize the range of modeling choices in spatial assessment [1]. Merghadi et al. compare ML methods used in susceptibility studies and provide broader context for algorithm selection [2].
 
-### 2.2 Inventories and predictors
+### 2.2 Objective, evaluation target, and baseline
+
+The experiment asks whether latitude, longitude, event month/season, and reported trigger category distinguish already-recorded events with a known fatality count greater than zero from events with an explicitly reported zero. Retrospective fatality classification can help characterize inventory patterns and prioritize data-quality review, but it cannot inform a warning before a landslide occurs. Fatality counts that are missing remain unknown and are not converted into non-fatal labels.
+
+Hyperparameters are selected to maximize fatal-class F1 on training-only stratified cross-validation. F1 balances precision against recall; held-out fatal recall and false-negative counts are reported because missed fatal events matter, while false positives describe the corresponding alarm burden. ROC-AUC summarizes ranking performance across thresholds, and accuracy is reported only alongside class-specific metrics. The comparison includes a most-frequent-class baseline, which predicts the majority class for every test example. This establishes whether fitted classifiers improve on a simple class-prior rule.
+
+### 2.3 Inventories and predictors
 
 Landslide inventories commonly combine event locations with terrain, geology, land cover, hydrology, and triggering conditions such as precipitation or earthquakes. Catalogs are valuable but are not complete censuses: reporting varies by place, time, event size, access, and information source. The GLC paper describes its compilation approach and limitations [3]. Inventory incompleteness can affect both the apparent spatial pattern and the labels a model is asked to learn.
 
@@ -52,7 +58,7 @@ The experiment compares four familiar classifiers using latitude, longitude, mon
 3. **k-nearest neighbors (k-NN)** classifies an example using nearby training examples. Distance scaling and the choice of \(k\) matter, especially for mixed or high-dimensional inputs.
 4. **Gaussian Naive Bayes** combines class-conditional feature likelihoods under a conditional-independence assumption. The assumption is often approximate, but the model is inexpensive and provides a useful baseline.
 
-Numeric imputation/scaling and categorical imputation/one-hot encoding are fit inside a scikit-learn pipeline, so transformations are learned from the training partition rather than the held-out test data.
+Numeric imputation/scaling and categorical imputation/one-hot encoding are fit inside a scikit-learn pipeline, so each cross-validation fold learns transformations only from its training portion. Grid search tunes model hyperparameters by mean fatal-class F1 over five stratified folds within the training partition. The selected pipeline is then evaluated once on the held-out test set, which is not used for preprocessing, tuning, or model selection.
 
 ### 3.2 Unsupervised coordinate clustering
 
@@ -70,7 +76,7 @@ For the positive (fatal-event) class:
 
 Accuracy alone can conceal poor detection when classes are imbalanced. Fawcett provides an accessible account of ROC curves and their interpretation [4]. For clustering, the **silhouette coefficient** compares within-cluster cohesion with separation from the nearest alternative cluster; scores near 1 indicate clearer separation, values near 0 indicate overlap, and negative values suggest some points may be assigned poorly [5]. Silhouette is not a measure of landslide danger or geographic completeness.
 
-Validation design is as important as model choice. A random event-level split may put nearby events or events from the same reporting period in both training and test sets, yielding optimistic estimates for transfer to a new place or future time. Stronger claims require spatially blocked validation, temporal holdouts, or ideally external inventories, alongside checks for class imbalance, label uncertainty, calibration, and sensitivity to inventory quality.
+Validation design is as important as model choice. The experiment uses a stratified random split and training-only cross-validation for tuning, followed by final evaluation on a held-out test set. A random event-level split may put nearby events or events from the same reporting period in both training and test sets, yielding optimistic estimates for transfer to a new place or future time. Stronger claims require spatially blocked validation, temporal holdouts, or ideally external inventories, alongside checks for class imbalance, label uncertainty, calibration, and sensitivity to inventory quality.
 
 ## 5. Illustrative South Asian experiment
 
@@ -80,20 +86,27 @@ The experiment uses `Global_Landslide_Catalog_Export_rows.csv`, a local export o
 
 There are **no observed 2018–2026 event records in the local source file**. Although the NASA Data.gov listing was updated as a page/dataset record in 2025, its description identifies the export as a one-time snapshot. A metadata update does not establish that the event rows have been updated. Recent-year statements must therefore not be inferred from this file.
 
-Fatality counts are converted to a binary event label: a reported count greater than zero is fatal, and an explicitly reported zero is non-fatal. The **345 records with missing fatality counts remain unknown and are excluded from supervised classification**, rather than being treated as non-fatal. This leaves 1,500 labeled events: 601 fatal and 899 non-fatal. The classifier uses a stratified 80/20 random split with `random_state=42` (1,200 training and 300 test events; 120 fatal test events).
+Fatality counts are converted to a binary event label: a reported count greater than zero is fatal, and an explicitly reported zero is non-fatal. The **345 records with missing fatality counts remain unknown and are excluded from supervised classification**, rather than being treated as non-fatal. This leaves 1,500 labeled events: 601 fatal and 899 non-fatal. The classifier uses a stratified 80/20 random split with `random_state=42` (1,200 training and 300 held-out test events; 120 fatal test events). Four model-specific grid searches use five-fold stratified cross-validation on the training partition, selecting hyperparameters by mean fatal-class F1. The held-out test set is not used during fitting or tuning.
+
+#### Exploratory data analysis and preprocessing
+
+To keep the held-out test partition out of exploratory analysis, EDA uses the 1,200 labeled training events plus the 345 events with unknown outcomes; the 300 test events are excluded. The EDA subset therefore contains 1,545 records, of which 345 have unknown fatality labels. Among the known training labels, 40.1% are fatal. Reported fatality counts are highly right-skewed (median 0, 75th percentile 2, maximum 5,000); plots therefore show `log(1 + fatalities)`. The numeric-input Spearman heatmap shows the strongest pairwise association between latitude and longitude (rho = -0.45). Season-specific fatal-event shares range from 36.8% post-monsoon to 49.3% spring, but these training-set descriptive rates are not used to select features or tune models.
+
+EDA boxplots flag low-latitude observations and large fatality counts as potential outliers. They are retained: coordinate extremes can be valid events within the study region, and high-fatality events are central to the target rather than measurement errors by default. Numeric features are median-imputed and standardized; categorical trigger/season values use a fixed `unknown` fill and one-hot encoding, avoiding a false ordinal scale. These transformations are inside the pipeline and learned within each cross-validation fold. Fatality counts and year are not classifier inputs; the former defines the target, while the latter is retained for descriptive summaries only. The generated plots are descriptive checks, not a basis for test-set-driven tuning.
 
 Coordinate clustering uses all 1,845 filtered records. K-means is fixed at \(k=3\) for the South Asia-wide visualization; it is not selected by searching for the largest silhouette score. Agglomerative clustering is evaluated at the same \(k\). Both use unprojected latitude/longitude coordinates.
 
 ### 5.2 Classifier results
 
-| Classifier | Accuracy | Fatal precision | Fatal recall | Fatal F1 | ROC-AUC |
-|---|---:|---:|---:|---:|---:|
-| Logistic regression | 0.6267 | 0.5377 | 0.4750 | 0.5044 | 0.6094 |
-| Decision tree | 0.6200 | 0.5246 | **0.5333** | **0.5289** | 0.6413 |
-| k-NN | **0.6533** | 0.5833 | 0.4667 | 0.5185 | **0.6775** |
-| Gaussian Naive Bayes | 0.6200 | 0.6000 | 0.1500 | 0.2400 | 0.6207 |
+| Classifier | Best CV F1 | Test accuracy | Test fatal precision | Test fatal recall | Test fatal F1 | Test ROC-AUC | False negatives | False positives |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Most-frequent baseline | 0.0000 | 0.6000 | 0.0000 | 0.0000 | 0.0000 | 0.5000 | 120 | 0 |
+| Logistic regression | 0.4413 | 0.6267 | 0.5435 | 0.4167 | 0.4717 | 0.5930 | 70 | 42 |
+| Decision tree | **0.5881** | **0.6567** | 0.5486 | **0.8000** | **0.6508** | **0.7104** | **24** | 79 |
+| k-NN | 0.5113 | 0.6433 | 0.5596 | 0.5083 | 0.5328 | 0.6664 | 59 | 48 |
+| Gaussian Naive Bayes | 0.2489 | 0.6200 | **0.6000** | 0.1500 | 0.2400 | 0.6207 | 102 | 12 |
 
-For this one split, the decision tree attains the highest fatal-class recall and F1-score, while k-NN attains the highest ROC-AUC and accuracy. The modest ROC-AUC values and lower recall for some models indicate limited discrimination in this setup. These model rankings are split-dependent and should not be generalized beyond this experiment.
+On this split, the decision tree attains the highest fatal-class recall, F1-score, ROC-AUC, and accuracy. It reduces false negatives from 120 for the majority baseline to 24, but raises 79 false positives. Gaussian Naive Bayes makes only 12 false-positive errors but misses 102 fatal events. This tradeoff is visible in the held-out confusion matrices and is consistent with the limited predictors; the experiment does not establish a cause for any individual mistake. The false-positive/false-negative records and features are exported for review. Hyperparameters are selected by training-only CV; the table reports final scores on the untouched test partition. These model rankings are split-dependent and should not be generalized beyond this experiment.
 
 ### 5.3 Coordinate-clustering results
 
@@ -106,7 +119,7 @@ The K-means score is higher on this coordinate sample under the chosen represent
 
 ### 5.4 Monthly event-count baseline
 
-The analysis also aggregates filtered catalog records by month, fills gaps between the first and last observed months with zero counts, and evaluates a calendar-month seasonal-average baseline on the final 12 observed months. For the current filtered data, the holdout runs from **November 2015 through October 2016**, with **MAE 7.87** and **RMSE 13.06 events per month**.
+The analysis also aggregates filtered catalog records by month, fills gaps between the first and last observed months with zero counts, and evaluates a calendar-month seasonal-average baseline on the final 12 observed months. For the current filtered data, the holdout runs from **November 2015 through October 2016**, with **MAE 7.87**, **RMSE 13.06 events per month**, and mean residual (actual minus forecast) **-3.52 events per month**. A residual-over-time and residual-distribution plot is saved alongside the forecast plot. The negative mean error indicates that this baseline overpredicted the held-out monthly counts on average; with only 12 holdout months and stale catalog coverage, this is a descriptive diagnostic rather than evidence of a stable systematic bias.
 
 For the 12-month projection, the implementation uses historical average counts for the corresponding calendar months. Because the filtered data stops in October 2016, future-dated outputs such as December 2026–November 2027 are **not observed landslide data** and should not be interpreted as a current forecast. They are extrapolations from stale and incomplete records; recent reporting coverage is unknown. A useful present-day forecast needs a verified up-to-date event series, explicit missing-reporting treatment, suitable covariates, and evaluation on genuinely held-out recent periods.
 

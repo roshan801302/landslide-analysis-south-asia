@@ -1,0 +1,557 @@
+model,test_index,actual_label,predicted_label,error_type,predicted_fatal_probability,latitude,longitude,month,season,landslide_trigger
+Most-Frequent Baseline,920,1,0,false_negative,0.0,25.1553,93.028,4,spring,downpour
+Most-Frequent Baseline,2565,1,0,false_negative,0.0,28.4333,83.1202,8,monsoon,continuous_rain
+Most-Frequent Baseline,8409,1,0,false_negative,0.0,29.5442,81.6254,6,monsoon,continuous_rain
+Most-Frequent Baseline,1132,1,0,false_negative,0.0,28.0063,83.7826,7,monsoon,downpour
+Most-Frequent Baseline,7720,1,0,false_negative,0.0,28.2974,83.8,6,monsoon,monsoon
+Most-Frequent Baseline,9585,1,0,false_negative,0.0,24.0896,91.4663,5,spring,rain
+Most-Frequent Baseline,6328,1,0,false_negative,0.0,27.0998,93.6287,6,monsoon,rain
+Most-Frequent Baseline,5240,1,0,false_negative,0.0,28.03,84.2945,8,monsoon,rain
+Most-Frequent Baseline,8953,1,0,false_negative,0.0,27.7211,83.4692,12,winter,rain
+Most-Frequent Baseline,7329,1,0,false_negative,0.0,31.0931,77.1675,7,monsoon,downpour
+Most-Frequent Baseline,4585,1,0,false_negative,0.0,26.3333,91.25,10,post_monsoon,downpour
+Most-Frequent Baseline,8490,1,0,false_negative,0.0,11.7792,78.2034,10,post_monsoon,rain
+Most-Frequent Baseline,5427,1,0,false_negative,0.0,35.2646,71.9975,2,winter,snowfall_snowmelt
+Most-Frequent Baseline,8457,1,0,false_negative,0.0,27.9411,85.6838,7,monsoon,rain
+Most-Frequent Baseline,7610,1,0,false_negative,0.0,35.3544,73.0208,7,monsoon,rain
+Most-Frequent Baseline,2713,1,0,false_negative,0.0,34.0049,73.7526,2,winter,downpour
+Most-Frequent Baseline,4987,1,0,false_negative,0.0,27.13862165,88.22551799,8,monsoon,downpour
+Most-Frequent Baseline,2283,1,0,false_negative,0.0,28.0004,84.033,6,monsoon,downpour
+Most-Frequent Baseline,1462,1,0,false_negative,0.0,27.4513,87.6093,6,monsoon,downpour
+Most-Frequent Baseline,8553,1,0,false_negative,0.0,25.5144,90.2167,8,monsoon,downpour
+Most-Frequent Baseline,5953,1,0,false_negative,0.0,7.1145,80.314,5,spring,downpour
+Most-Frequent Baseline,5002,1,0,false_negative,0.0,34.0935,74.9112,3,spring,rain
+Most-Frequent Baseline,5084,1,0,false_negative,0.0,30.2001,67.003,2,winter,downpour
+Most-Frequent Baseline,2998,1,0,false_negative,0.0,27.8569,85.1287,8,monsoon,rain
+Most-Frequent Baseline,1058,1,0,false_negative,0.0,31.4711,77.6746,7,monsoon,downpour
+Most-Frequent Baseline,7554,1,0,false_negative,0.0,26.1309,91.8383,10,post_monsoon,downpour
+Most-Frequent Baseline,4933,1,0,false_negative,0.0,27.1032,93.6884,7,monsoon,downpour
+Most-Frequent Baseline,4222,1,0,false_negative,0.0,28.0537,83.961,7,monsoon,downpour
+Most-Frequent Baseline,3575,1,0,false_negative,0.0,27.9911,82.3018,8,monsoon,downpour
+Most-Frequent Baseline,8315,1,0,false_negative,0.0,27.5862,80.1306,7,monsoon,downpour
+Most-Frequent Baseline,8187,1,0,false_negative,0.0,29.2027,80.5307,8,monsoon,downpour
+Most-Frequent Baseline,5496,1,0,false_negative,0.0,26.1844,91.7896,6,monsoon,continuous_rain
+Most-Frequent Baseline,5507,1,0,false_negative,0.0,28.1996,84.0011,7,monsoon,monsoon
+Most-Frequent Baseline,7052,1,0,false_negative,0.0,26.8843,88.1835,6,monsoon,downpour
+Most-Frequent Baseline,9582,1,0,false_negative,0.0,22.3555,91.8205,6,monsoon,monsoon
+Most-Frequent Baseline,3288,1,0,false_negative,0.0,26.8016,88.0499,10,post_monsoon,downpour
+Most-Frequent Baseline,717,1,0,false_negative,0.0,27.8871,83.9704,7,monsoon,downpour
+Most-Frequent Baseline,4069,1,0,false_negative,0.0,27.737,84.6073,8,monsoon,rain
+Most-Frequent Baseline,4556,1,0,false_negative,0.0,29.184,81.6018,9,monsoon,rain
+Most-Frequent Baseline,1542,1,0,false_negative,0.0,24.3083,91.7333,5,spring,downpour
+Most-Frequent Baseline,3554,1,0,false_negative,0.0,17.5861,73.1742,6,monsoon,downpour
+Most-Frequent Baseline,4038,1,0,false_negative,0.0,27.1748,88.6458,6,monsoon,rain
+Most-Frequent Baseline,8277,1,0,false_negative,0.0,26.8826,88.2806,7,monsoon,continuous_rain
+Most-Frequent Baseline,7167,1,0,false_negative,0.0,31.1263,77.3525,7,monsoon,continuous_rain
+Most-Frequent Baseline,4081,1,0,false_negative,0.0,29.9964,80.201,7,monsoon,downpour
+Most-Frequent Baseline,5439,1,0,false_negative,0.0,28.2324,83.0006,7,monsoon,downpour
+Most-Frequent Baseline,498,1,0,false_negative,0.0,22.5333,89.4,10,post_monsoon,rain
+Most-Frequent Baseline,4721,1,0,false_negative,0.0,26.1868,91.6739,9,monsoon,rain
+Most-Frequent Baseline,3979,1,0,false_negative,0.0,34.9354,73.8295,10,post_monsoon,snowfall_snowmelt
+Most-Frequent Baseline,5392,1,0,false_negative,0.0,27.863,84.914,8,monsoon,downpour
+Most-Frequent Baseline,2400,1,0,false_negative,0.0,28.799,82.4712,8,monsoon,downpour
+Most-Frequent Baseline,7453,1,0,false_negative,0.0,28.2798,83.8494,7,monsoon,monsoon
+Most-Frequent Baseline,8250,1,0,false_negative,0.0,22.3507,91.8147,7,monsoon,downpour
+Most-Frequent Baseline,6035,1,0,false_negative,0.0,23.73478778,92.72124394,10,post_monsoon,downpour
+Most-Frequent Baseline,9837,1,0,false_negative,0.0,27.04357147,88.26522126,5,spring,tropical_cyclone
+Most-Frequent Baseline,5393,1,0,false_negative,0.0,27.3425,88.2426,9,monsoon,downpour
+Most-Frequent Baseline,6947,1,0,false_negative,0.0,26.3221,80.4703,7,monsoon,monsoon
+Most-Frequent Baseline,1096,1,0,false_negative,0.0,27.9167,84.25,9,monsoon,rain
+Most-Frequent Baseline,92,1,0,false_negative,0.0,28.3875,82.6474,9,monsoon,downpour
+Most-Frequent Baseline,5033,1,0,false_negative,0.0,26.1619,91.7697,6,monsoon,rain
+Most-Frequent Baseline,3234,1,0,false_negative,0.0,33.8911,74.9781,3,spring,continuous_rain
+Most-Frequent Baseline,9713,1,0,false_negative,0.0,34.9033,72.6459,2,winter,rain
+Most-Frequent Baseline,8366,1,0,false_negative,0.0,29.7415,81.2467,12,winter,downpour
+Most-Frequent Baseline,6782,1,0,false_negative,0.0,28.2598,84.0999,8,monsoon,downpour
+Most-Frequent Baseline,8758,1,0,false_negative,0.0,33.9823,73.796,9,monsoon,rain
+Most-Frequent Baseline,3297,1,0,false_negative,0.0,22.3312,91.8252,6,monsoon,downpour
+Most-Frequent Baseline,9432,1,0,false_negative,0.0,6.5261,80.1563,6,monsoon,rain
+Most-Frequent Baseline,9353,1,0,false_negative,0.0,19.0176,72.8562,6,monsoon,monsoon
+Most-Frequent Baseline,2776,1,0,false_negative,0.0,20.92931962,92.22263842,6,monsoon,downpour
+Most-Frequent Baseline,5438,1,0,false_negative,0.0,27.1176,88.1069,7,monsoon,downpour
+Most-Frequent Baseline,8728,1,0,false_negative,0.0,28.3594,82.1279,8,monsoon,downpour
+Most-Frequent Baseline,6663,1,0,false_negative,0.0,29.3833,81.3167,8,monsoon,downpour
+Most-Frequent Baseline,4914,1,0,false_negative,0.0,26.908,87.9258,8,monsoon,continuous_rain
+Most-Frequent Baseline,4370,1,0,false_negative,0.0,35.5063,73.8056,4,spring,continuous_rain
+Most-Frequent Baseline,783,1,0,false_negative,0.0,27.2625,87.6017,10,post_monsoon,rain
+Most-Frequent Baseline,3,1,0,false_negative,0.0,28.8378,81.708,7,monsoon,monsoon
+Most-Frequent Baseline,2022,1,0,false_negative,0.0,25.08,75.72,8,monsoon,rain
+Most-Frequent Baseline,2240,1,0,false_negative,0.0,6.754,80.9514,12,winter,downpour
+Most-Frequent Baseline,538,1,0,false_negative,0.0,30.1281,78.3221,7,monsoon,downpour
+Most-Frequent Baseline,7873,1,0,false_negative,0.0,28.1855,83.6527,7,monsoon,rain
+Most-Frequent Baseline,2760,1,0,false_negative,0.0,25.7428,93.9136,8,monsoon,rain
+Most-Frequent Baseline,9435,1,0,false_negative,0.0,29.5866,80.2154,8,monsoon,downpour
+Most-Frequent Baseline,6317,1,0,false_negative,0.0,12.8446,75.2476,6,monsoon,rain
+Most-Frequent Baseline,8125,1,0,false_negative,0.0,28.4197,83.1421,7,monsoon,downpour
+Most-Frequent Baseline,47,1,0,false_negative,0.0,28.1046,83.8791,7,monsoon,monsoon
+Most-Frequent Baseline,5369,1,0,false_negative,0.0,25.5772,91.8666,9,monsoon,continuous_rain
+Most-Frequent Baseline,7234,1,0,false_negative,0.0,28.1778,83.7,10,post_monsoon,downpour
+Most-Frequent Baseline,1665,1,0,false_negative,0.0,27.5108,86.02,4,spring,downpour
+Most-Frequent Baseline,46,1,0,false_negative,0.0,28.0,85.71,7,monsoon,monsoon
+Most-Frequent Baseline,8131,1,0,false_negative,0.0,23.9304,88.2374,7,monsoon,rain
+Most-Frequent Baseline,2340,1,0,false_negative,0.0,29.356,81.3098,7,monsoon,rain
+Most-Frequent Baseline,9190,1,0,false_negative,0.0,9.7967,77.0611,6,monsoon,downpour
+Most-Frequent Baseline,6487,1,0,false_negative,0.0,11.7095,76.074,6,monsoon,monsoon
+Most-Frequent Baseline,6363,1,0,false_negative,0.0,27.0875,88.6556,6,monsoon,downpour
+Most-Frequent Baseline,7711,1,0,false_negative,0.0,25.5084,90.2191,6,monsoon,downpour
+Most-Frequent Baseline,4874,1,0,false_negative,0.0,27.8884,85.2118,8,monsoon,downpour
+Most-Frequent Baseline,6187,1,0,false_negative,0.0,30.3822,78.0949,7,monsoon,downpour
+Most-Frequent Baseline,5516,1,0,false_negative,0.0,21.444,92.1117,6,monsoon,monsoon
+Most-Frequent Baseline,2799,1,0,false_negative,0.0,27.8173,83.4643,7,monsoon,rain
+Most-Frequent Baseline,6995,1,0,false_negative,0.0,27.9196,83.8799,7,monsoon,downpour
+Most-Frequent Baseline,1909,1,0,false_negative,0.0,18.431,79.1492,6,monsoon,rain
+Most-Frequent Baseline,8866,1,0,false_negative,0.0,27.7167,85.15,9,monsoon,downpour
+Most-Frequent Baseline,2841,1,0,false_negative,0.0,9.8957,76.9346,8,monsoon,monsoon
+Most-Frequent Baseline,2789,1,0,false_negative,0.0,27.0599,88.4674,9,monsoon,downpour
+Most-Frequent Baseline,7272,1,0,false_negative,0.0,6.99,81.0567,12,winter,downpour
+Most-Frequent Baseline,2733,1,0,false_negative,0.0,27.9358,85.1893,7,monsoon,downpour
+Most-Frequent Baseline,9538,1,0,false_negative,0.0,27.4385,87.0898,8,monsoon,downpour
+Most-Frequent Baseline,3384,1,0,false_negative,0.0,23.0137,91.7174,8,monsoon,downpour
+Most-Frequent Baseline,1682,1,0,false_negative,0.0,29.6394,80.7179,6,monsoon,downpour
+Most-Frequent Baseline,7176,1,0,false_negative,0.0,12.8747,74.9566,7,monsoon,continuous_rain
+Most-Frequent Baseline,9060,1,0,false_negative,0.0,21.06313524,92.19566765,6,monsoon,downpour
+Most-Frequent Baseline,62,1,0,false_negative,0.0,29.7334,79.6367,7,monsoon,rain
+Most-Frequent Baseline,4785,1,0,false_negative,0.0,27.7565,88.632,6,monsoon,downpour
+Most-Frequent Baseline,3196,1,0,false_negative,0.0,30.0667,79.0193,6,monsoon,downpour
+Most-Frequent Baseline,1899,1,0,false_negative,0.0,29.3083,81.057,9,monsoon,downpour
+Most-Frequent Baseline,9265,1,0,false_negative,0.0,22.2144,92.235,6,monsoon,monsoon
+Most-Frequent Baseline,6467,1,0,false_negative,0.0,6.9762,80.7748,1,winter,monsoon
+Most-Frequent Baseline,5965,1,0,false_negative,0.0,31.1,77.1645,9,monsoon,downpour
+Most-Frequent Baseline,9828,1,0,false_negative,0.0,27.4083,87.2739,8,monsoon,downpour
+Most-Frequent Baseline,5623,1,0,false_negative,0.0,27.6363,86.2326,8,monsoon,continuous_rain
+Logistic Regression,4588,0,1,false_positive,0.5239923722250015,25.4192,94.108,7,monsoon,rain
+Logistic Regression,920,1,0,false_negative,0.4827366713218869,25.1553,93.028,4,spring,downpour
+Logistic Regression,2565,1,0,false_negative,0.4901654621543567,28.4333,83.1202,8,monsoon,continuous_rain
+Logistic Regression,8409,1,0,false_negative,0.4774880221023028,29.5442,81.6254,6,monsoon,continuous_rain
+Logistic Regression,1132,1,0,false_negative,0.4762764215482144,28.0063,83.7826,7,monsoon,downpour
+Logistic Regression,3099,0,1,false_positive,0.505287134276677,34.0796,74.0357,3,spring,continuous_rain
+Logistic Regression,7329,1,0,false_negative,0.4847170916585518,31.0931,77.1675,7,monsoon,downpour
+Logistic Regression,4585,1,0,false_negative,0.4921892856449608,26.3333,91.25,10,post_monsoon,downpour
+Logistic Regression,7502,0,1,false_positive,0.5639755143874396,36.2665,74.6006,9,monsoon,rain
+Logistic Regression,5427,1,0,false_negative,0.49727912534396146,35.2646,71.9975,2,winter,snowfall_snowmelt
+Logistic Regression,4202,0,1,false_positive,0.506798139761012,34.1802,74.2718,4,spring,downpour
+Logistic Regression,2713,1,0,false_negative,0.4657132857307447,34.0049,73.7526,2,winter,downpour
+Logistic Regression,4987,1,0,false_negative,0.47840958956924584,27.13862165,88.22551799,8,monsoon,downpour
+Logistic Regression,2283,1,0,false_negative,0.46864407821805354,28.0004,84.033,6,monsoon,downpour
+Logistic Regression,1462,1,0,false_negative,0.46450034923808914,27.4513,87.6093,6,monsoon,downpour
+Logistic Regression,2952,0,1,false_positive,0.5660682675088969,30.056,70.6369,9,monsoon,rain
+Logistic Regression,8553,1,0,false_negative,0.47561764217746877,25.5144,90.2167,8,monsoon,downpour
+Logistic Regression,6342,0,1,false_positive,0.5367156608664211,19.1008,84.0502,10,post_monsoon,tropical_cyclone
+Logistic Regression,5953,1,0,false_negative,0.4976191727937716,7.1145,80.314,5,spring,downpour
+Logistic Regression,5084,1,0,false_negative,0.4717812536891249,30.2001,67.003,2,winter,downpour
+Logistic Regression,9770,0,1,false_positive,0.5053602585247853,34.1586,72.8541,9,monsoon,downpour
+Logistic Regression,1058,1,0,false_negative,0.4842933884206072,31.4711,77.6746,7,monsoon,downpour
+Logistic Regression,7554,1,0,false_negative,0.49146394027734175,26.1309,91.8383,10,post_monsoon,downpour
+Logistic Regression,4933,1,0,false_negative,0.4650118819893036,27.1032,93.6884,7,monsoon,downpour
+Logistic Regression,2695,0,1,false_positive,0.5025597618022924,36.1575,72.0903,3,spring,downpour
+Logistic Regression,4222,1,0,false_negative,0.4760964455421961,28.0537,83.961,7,monsoon,downpour
+Logistic Regression,4122,0,1,false_positive,0.5331906423089228,25.2568,92.3825,8,monsoon,rain
+Logistic Regression,3575,1,0,false_negative,0.4852740861419864,27.9911,82.3018,8,monsoon,downpour
+Logistic Regression,6970,0,1,false_positive,0.5154823413970361,30.9141,76.818,10,post_monsoon,continuous_rain
+Logistic Regression,8315,1,0,false_negative,0.48016212092493143,27.5862,80.1306,7,monsoon,downpour
+Logistic Regression,8187,1,0,false_negative,0.4876760190005629,29.2027,80.5307,8,monsoon,downpour
+Logistic Regression,5496,1,0,false_negative,0.4650445468464721,26.1844,91.7896,6,monsoon,continuous_rain
+Logistic Regression,7052,1,0,false_negative,0.4636619415870006,26.8843,88.1835,6,monsoon,downpour
+Logistic Regression,3288,1,0,false_negative,0.4959048564661248,26.8016,88.0499,10,post_monsoon,downpour
+Logistic Regression,717,1,0,false_negative,0.476025494434989,27.8871,83.9704,7,monsoon,downpour
+Logistic Regression,3300,0,1,false_positive,0.5043102771095542,33.7099,74.7959,3,spring,continuous_rain
+Logistic Regression,915,0,1,false_positive,0.5264379019852957,28.3466,85.0058,8,monsoon,monsoon
+Logistic Regression,1542,1,0,false_negative,0.49123268966785283,24.3083,91.7333,5,spring,downpour
+Logistic Regression,3554,1,0,false_negative,0.4768558587295934,17.5861,73.1742,6,monsoon,downpour
+Logistic Regression,2120,0,1,false_positive,0.508902963503376,8.4863,76.9517,11,post_monsoon,downpour
+Logistic Regression,6011,0,1,false_positive,0.5331508402104125,25.1416,92.3807,8,monsoon,rain
+Logistic Regression,5587,0,1,false_positive,0.5304220175155192,28.2265,82.553,6,monsoon,rain
+Logistic Regression,8277,1,0,false_negative,0.47652296750787193,26.8826,88.2806,7,monsoon,continuous_rain
+Logistic Regression,6120,0,1,false_positive,0.5669275654786594,30.5345,79.0853,10,post_monsoon,rain
+Logistic Regression,7167,1,0,false_negative,0.49016071512700554,31.1263,77.3525,7,monsoon,continuous_rain
+Logistic Regression,4081,1,0,false_negative,0.4809610527885034,29.9964,80.201,7,monsoon,downpour
+Logistic Regression,5439,1,0,false_negative,0.4772231504318293,28.2324,83.0006,7,monsoon,downpour
+Logistic Regression,5950,0,1,false_positive,0.5175257410123583,23.7131,92.7362,6,monsoon,rain
+Logistic Regression,5392,1,0,false_negative,0.4823363677835519,27.863,84.914,8,monsoon,downpour
+Logistic Regression,4862,0,1,false_positive,0.5078570817202717,15.4951,73.8288,5,spring,downpour
+Logistic Regression,9369,0,1,false_positive,0.5045804574740191,34.38663064,76.34158851,4,spring,downpour
+Logistic Regression,2400,1,0,false_negative,0.4853806634273946,28.799,82.4712,8,monsoon,downpour
+Logistic Regression,9153,0,1,false_positive,0.5089322984298463,10.3184,77.5277,11,post_monsoon,downpour
+Logistic Regression,8250,1,0,false_negative,0.46535460338433005,22.3507,91.8147,7,monsoon,downpour
+Logistic Regression,6035,1,0,false_negative,0.48961335653566074,23.73478778,92.72124394,10,post_monsoon,downpour
+Logistic Regression,5393,1,0,false_negative,0.4858314492822785,27.3425,88.2426,9,monsoon,downpour
+Logistic Regression,4400,0,1,false_positive,0.5308048359568378,28.4513,82.2801,6,monsoon,rain
+Logistic Regression,92,1,0,false_negative,0.49240807757300176,28.3875,82.6474,9,monsoon,downpour
+Logistic Regression,8396,0,1,false_positive,0.528211690248013,19.336,73.7793,7,monsoon,monsoon
+Logistic Regression,6782,1,0,false_negative,0.4833816761450337,28.2598,84.0999,8,monsoon,downpour
+Logistic Regression,3297,1,0,false_negative,0.45800329581101307,22.3312,91.8252,6,monsoon,downpour
+Logistic Regression,4020,0,1,false_positive,0.5026275293880087,33.0086,74.9426,9,monsoon,downpour
+Logistic Regression,1669,0,1,false_positive,0.5052432411971218,30.5631,79.5765,4,spring,continuous_rain
+Logistic Regression,2776,1,0,false_negative,0.45705905756051607,20.92931962,92.22263842,6,monsoon,downpour
+Logistic Regression,6742,0,1,false_positive,0.5048768610030072,34.0968,74.4117,3,spring,continuous_rain
+Logistic Regression,5438,1,0,false_negative,0.47117576825794133,27.1176,88.1069,7,monsoon,downpour
+Logistic Regression,770,0,1,false_positive,0.5476710885805275,34.1601,75.496,7,monsoon,rain
+Logistic Regression,8728,1,0,false_negative,0.4856006657876986,28.3594,82.1279,8,monsoon,downpour
+Logistic Regression,6663,1,0,false_negative,0.4868715066081834,29.3833,81.3167,8,monsoon,downpour
+Logistic Regression,6921,0,1,false_positive,0.5058800197854292,33.5808,74.9035,4,spring,downpour
+Logistic Regression,4914,1,0,false_negative,0.48428935704972054,26.908,87.9258,8,monsoon,continuous_rain
+Logistic Regression,3718,0,1,false_positive,0.5010291303261938,33.0716,74.839,8,monsoon,continuous_rain
+Logistic Regression,538,1,0,false_negative,0.48308797420820476,30.1281,78.3221,7,monsoon,downpour
+Logistic Regression,9435,1,0,false_negative,0.4881649356779367,29.5866,80.2154,8,monsoon,downpour
+Logistic Regression,5361,0,1,false_positive,0.5271907065832672,33.2359,75.2439,3,spring,snowfall_snowmelt
+Logistic Regression,8125,1,0,false_negative,0.4771348039640296,28.4197,83.1421,7,monsoon,downpour
+Logistic Regression,4266,0,1,false_positive,0.5050182887407004,34.2092,74.321,3,spring,continuous_rain
+Logistic Regression,5369,1,0,false_negative,0.486812380716219,25.5772,91.8666,9,monsoon,continuous_rain
+Logistic Regression,4123,0,1,false_positive,0.5365973466726764,19.2046,84.1917,10,post_monsoon,tropical_cyclone
+Logistic Regression,1665,1,0,false_negative,0.49135326554973663,27.5108,86.02,4,spring,downpour
+Logistic Regression,109,0,1,false_positive,0.5333493816632239,29.7986,80.417,6,monsoon,rain
+Logistic Regression,2148,0,1,false_positive,0.5094607476411257,30.9546,77.1792,10,post_monsoon,downpour
+Logistic Regression,9190,1,0,false_negative,0.4697319283866585,9.7967,77.0611,6,monsoon,downpour
+Logistic Regression,6363,1,0,false_negative,0.46321532237958457,27.0875,88.6556,6,monsoon,downpour
+Logistic Regression,7711,1,0,false_negative,0.4609210216485032,25.5084,90.2191,6,monsoon,downpour
+Logistic Regression,5310,0,1,false_positive,0.5358840768463176,28.2782,84.2758,7,monsoon,rain
+Logistic Regression,4874,1,0,false_negative,0.4820160875092043,27.8884,85.2118,8,monsoon,downpour
+Logistic Regression,6187,1,0,false_negative,0.4834318899689553,30.3822,78.0949,7,monsoon,downpour
+Logistic Regression,5939,0,1,false_positive,0.5639586283235567,34.1093,73.9067,9,monsoon,rain
+Logistic Regression,6995,1,0,false_negative,0.4761373468713906,27.9196,83.8799,7,monsoon,downpour
+Logistic Regression,5195,0,1,false_positive,0.5302296827975898,9.9983,76.7329,6,monsoon,rain
+Logistic Regression,8866,1,0,false_negative,0.48939197443215093,27.7167,85.15,9,monsoon,downpour
+Logistic Regression,7749,0,1,false_positive,0.5126283725586335,12.8806,75.0327,11,post_monsoon,downpour
+Logistic Regression,9416,0,1,false_positive,0.5073901450842386,26.7225,95.0281,7,monsoon,monsoon
+Logistic Regression,2789,1,0,false_negative,0.4854797125808274,27.0599,88.4674,9,monsoon,downpour
+Logistic Regression,2733,1,0,false_negative,0.47469601689319496,27.9358,85.1893,7,monsoon,downpour
+Logistic Regression,9538,1,0,false_negative,0.4797747542533814,27.4385,87.0898,8,monsoon,downpour
+Logistic Regression,3384,1,0,false_negative,0.47305064347278253,23.0137,91.7174,8,monsoon,downpour
+Logistic Regression,1682,1,0,false_negative,0.47289952398174834,29.6394,80.7179,6,monsoon,downpour
+Logistic Regression,7176,1,0,false_negative,0.4861676243630836,12.8747,74.9566,7,monsoon,continuous_rain
+Logistic Regression,9060,1,0,false_negative,0.45713711519044326,21.06313524,92.19566765,6,monsoon,downpour
+Logistic Regression,4159,0,1,false_positive,0.5415872872965178,26.1295,91.7056,9,monsoon,rain
+Logistic Regression,4785,1,0,false_negative,0.4634837649700321,27.7565,88.632,6,monsoon,downpour
+Logistic Regression,3196,1,0,false_negative,0.4749315924879509,30.0667,79.0193,6,monsoon,downpour
+Logistic Regression,1899,1,0,false_negative,0.4945052572717497,29.3083,81.057,9,monsoon,downpour
+Logistic Regression,2017,0,1,false_positive,0.5356720012682347,30.3797,78.5017,6,monsoon,rain
+Logistic Regression,8037,0,1,false_positive,0.5112045009610697,27.5748,91.8644,7,monsoon,monsoon
+Logistic Regression,6467,1,0,false_negative,0.4847192476829197,6.9762,80.7748,1,winter,monsoon
+Logistic Regression,5965,1,0,false_negative,0.49947045465845785,31.1,77.1645,9,monsoon,downpour
+Logistic Regression,5366,0,1,false_positive,0.5087794714141701,33.0365,74.4889,9,monsoon,continuous_rain
+Logistic Regression,9828,1,0,false_negative,0.47956013632660976,27.4083,87.2739,8,monsoon,downpour
+Logistic Regression,5623,1,0,false_negative,0.4864288191156493,27.6363,86.2326,8,monsoon,continuous_rain
+Decision Tree,920,1,0,false_negative,0.07667697557854324,25.1553,93.028,4,spring,downpour
+Decision Tree,7571,0,1,false_positive,0.5348508517444023,35.7275,71.7095,2,winter,snowfall_snowmelt
+Decision Tree,4531,0,1,false_positive,0.5449182179336041,27.7223,83.4763,6,monsoon,downpour
+Decision Tree,8034,0,1,false_positive,0.5449182179336041,25.2193,90.5549,8,monsoon,continuous_rain
+Decision Tree,615,0,1,false_positive,0.5449182179336041,27.0605,88.255,9,monsoon,downpour
+Decision Tree,502,0,1,false_positive,0.8819921491658487,29.4085,80.1327,8,monsoon,continuous_rain
+Decision Tree,7329,1,0,false_negative,0.2544728941394719,31.0931,77.1675,7,monsoon,downpour
+Decision Tree,8490,1,0,false_negative,0.4932500306259955,11.7792,78.2034,10,post_monsoon,rain
+Decision Tree,2713,1,0,false_negative,0.4176231419292032,34.0049,73.7526,2,winter,downpour
+Decision Tree,1028,0,1,false_positive,0.7522494245658096,23.591,92.9296,9,monsoon,downpour
+Decision Tree,2952,0,1,false_positive,0.8328506892157999,30.056,70.6369,9,monsoon,rain
+Decision Tree,8604,0,1,false_positive,0.5449182179336041,28.4505,83.342,9,monsoon,downpour
+Decision Tree,6342,0,1,false_positive,0.7522494245658096,19.1008,84.0502,10,post_monsoon,tropical_cyclone
+Decision Tree,3697,0,1,false_positive,0.7522494245658096,23.8986,91.7599,6,monsoon,downpour
+Decision Tree,9770,0,1,false_positive,0.5348508517444023,34.1586,72.8541,9,monsoon,downpour
+Decision Tree,1058,1,0,false_negative,0.2544728941394719,31.4711,77.6746,7,monsoon,downpour
+Decision Tree,2695,0,1,false_positive,0.5348508517444023,36.1575,72.0903,3,spring,downpour
+Decision Tree,4122,0,1,false_positive,0.5449182179336041,25.2568,92.3825,8,monsoon,rain
+Decision Tree,8359,0,1,false_positive,0.7522494245658096,11.6753,92.749,8,monsoon,downpour
+Decision Tree,8519,0,1,false_positive,0.6440644960274183,29.8825,81.2603,7,monsoon,downpour
+Decision Tree,5960,0,1,false_positive,0.8819921491658487,29.0958,80.3125,8,monsoon,downpour
+Decision Tree,2969,0,1,false_positive,0.5449182179336041,26.1666,91.7042,9,monsoon,continuous_rain
+Decision Tree,2463,0,1,false_positive,0.5449182179336041,27.5,84.6663,7,monsoon,downpour
+Decision Tree,915,0,1,false_positive,0.5449182179336041,28.3466,85.0058,8,monsoon,monsoon
+Decision Tree,6462,0,1,false_positive,0.7522494245658096,22.7176,92.8416,9,monsoon,downpour
+Decision Tree,8537,0,1,false_positive,0.5449182179336041,27.0087,88.443,6,monsoon,downpour
+Decision Tree,7275,0,1,false_positive,0.6440644960274183,29.1265,81.2574,7,monsoon,downpour
+Decision Tree,1144,0,1,false_positive,0.5449182179336041,25.5125,93.3613,6,monsoon,downpour
+Decision Tree,7110,0,1,false_positive,0.5449182179336041,26.1028,91.8806,8,monsoon,continuous_rain
+Decision Tree,2318,0,1,false_positive,0.5348508517444023,19.1869,73.02,7,monsoon,downpour
+Decision Tree,1239,0,1,false_positive,0.5449182179336041,27.8732,85.9259,9,monsoon,downpour
+Decision Tree,9255,0,1,false_positive,0.5285469247733398,24.954,94.2156,8,monsoon,continuous_rain
+Decision Tree,8231,0,1,false_positive,0.5449182179336041,26.8042,88.125,8,monsoon,downpour
+Decision Tree,6011,0,1,false_positive,0.5449182179336041,25.1416,92.3807,8,monsoon,rain
+Decision Tree,5587,0,1,false_positive,0.5449182179336041,28.2265,82.553,6,monsoon,rain
+Decision Tree,7787,0,1,false_positive,0.5449182179336041,27.8173,83.4644,7,monsoon,downpour
+Decision Tree,1081,0,1,false_positive,0.5449182179336041,26.8823,87.9125,6,monsoon,downpour
+Decision Tree,7167,1,0,false_negative,0.2544728941394719,31.1263,77.3525,7,monsoon,continuous_rain
+Decision Tree,561,0,1,false_positive,0.5449182179336041,27.5,90.5034,8,monsoon,downpour
+Decision Tree,9191,0,1,false_positive,0.5348508517444023,24.5938,72.7308,7,monsoon,continuous_rain
+Decision Tree,5950,0,1,false_positive,0.7522494245658096,23.7131,92.7362,6,monsoon,rain
+Decision Tree,8068,0,1,false_positive,0.8819921491658487,29.2385,81.7285,8,monsoon,downpour
+Decision Tree,3979,1,0,false_negative,0.4176231419292032,34.9354,73.8295,10,post_monsoon,snowfall_snowmelt
+Decision Tree,8027,0,1,false_positive,0.5449182179336041,27.8143,85.8315,9,monsoon,downpour
+Decision Tree,6094,0,1,false_positive,0.7522494245658096,24.0406,84.0696,7,monsoon,continuous_rain
+Decision Tree,1798,0,1,false_positive,0.5449182179336041,28.0075,84.088,7,monsoon,downpour
+Decision Tree,9201,0,1,false_positive,0.7522494245658096,23.4495,92.8112,8,monsoon,downpour
+Decision Tree,2568,0,1,false_positive,0.5449182179336041,28.1171,83.2497,8,monsoon,downpour
+Decision Tree,4400,0,1,false_positive,0.5449182179336041,28.4513,82.2801,6,monsoon,rain
+Decision Tree,1238,0,1,false_positive,0.7493486190724336,28.9205,95.3429,6,monsoon,continuous_rain
+Decision Tree,2213,0,1,false_positive,0.5449182179336041,27.1027,88.1218,7,monsoon,downpour
+Decision Tree,3234,1,0,false_negative,0.4176231419292032,33.8911,74.9781,3,spring,continuous_rain
+Decision Tree,4506,0,1,false_positive,0.8705771559262747,19.0402,72.9089,8,monsoon,continuous_rain
+Decision Tree,8088,0,1,false_positive,0.5449182179336041,28.0276,83.3164,8,monsoon,downpour
+Decision Tree,7973,0,1,false_positive,0.7522494245658096,23.7348,92.7187,9,monsoon,downpour
+Decision Tree,8758,1,0,false_negative,0.4932500306259955,33.9823,73.796,9,monsoon,rain
+Decision Tree,1669,0,1,false_positive,0.5991666666666667,30.5631,79.5765,4,spring,continuous_rain
+Decision Tree,2560,0,1,false_positive,0.5449182179336041,27.3721,88.708,6,monsoon,downpour
+Decision Tree,2009,0,1,false_positive,0.5449182179336041,28.1881,84.8711,6,monsoon,continuous_rain
+Decision Tree,1386,0,1,false_positive,0.5449182179336041,27.81963827,84.46652548,7,monsoon,downpour
+Decision Tree,4194,0,1,false_positive,0.7522494245658096,18.7828,82.7935,9,monsoon,downpour
+Decision Tree,1498,0,1,false_positive,0.5449182179336041,25.5242,92.9914,10,post_monsoon,downpour
+Decision Tree,3595,0,1,false_positive,0.5285469247733398,24.819,94.3551,7,monsoon,continuous_rain
+Decision Tree,2888,0,1,false_positive,0.5449182179336041,27.8126,84.8051,7,monsoon,continuous_rain
+Decision Tree,4651,0,1,false_positive,0.5449182179336041,27.0366,88.263,8,monsoon,downpour
+Decision Tree,9367,0,1,false_positive,0.5449182179336041,27.9654,84.4107,7,monsoon,downpour
+Decision Tree,4370,1,0,false_negative,0.4176231419292032,35.5063,73.8056,4,spring,continuous_rain
+Decision Tree,7621,0,1,false_positive,0.5449182179336041,25.0888,92.8551,5,spring,downpour
+Decision Tree,2022,1,0,false_negative,0.4932500306259955,25.08,75.72,8,monsoon,rain
+Decision Tree,538,1,0,false_negative,0.2544728941394719,30.1281,78.3221,7,monsoon,downpour
+Decision Tree,2760,1,0,false_negative,0.0,25.7428,93.9136,8,monsoon,rain
+Decision Tree,4890,0,1,false_positive,0.7522494245658096,18.2733,83.0645,10,post_monsoon,downpour
+Decision Tree,6317,1,0,false_negative,0.4932500306259955,12.8446,75.2476,6,monsoon,rain
+Decision Tree,3220,0,1,false_positive,0.7493486190724336,27.1034,93.6885,8,monsoon,downpour
+Decision Tree,8771,0,1,false_positive,0.8819921491658487,29.139,81.773,8,monsoon,downpour
+Decision Tree,4123,0,1,false_positive,0.7522494245658096,19.2046,84.1917,10,post_monsoon,tropical_cyclone
+Decision Tree,1665,1,0,false_negative,0.07667697557854324,27.5108,86.02,4,spring,downpour
+Decision Tree,109,0,1,false_positive,0.6440644960274183,29.7986,80.417,6,monsoon,rain
+Decision Tree,4948,0,1,false_positive,0.5449182179336041,27.0375,88.2627,8,monsoon,downpour
+Decision Tree,9190,1,0,false_negative,0.4176231419292032,9.7967,77.0611,6,monsoon,downpour
+Decision Tree,6487,1,0,false_negative,0.4176231419292032,11.7095,76.074,6,monsoon,monsoon
+Decision Tree,9850,0,1,false_positive,0.5449182179336041,27.1748,86.775,7,monsoon,continuous_rain
+Decision Tree,2577,0,1,false_positive,0.5449182179336041,25.203,90.5573,7,monsoon,continuous_rain
+Decision Tree,5310,0,1,false_positive,0.5449182179336041,28.2782,84.2758,7,monsoon,rain
+Decision Tree,5075,0,1,false_positive,0.5449182179336041,26.9343,88.4486,10,post_monsoon,downpour
+Decision Tree,9649,0,1,false_positive,0.5449182179336041,25.4749,93.1477,10,post_monsoon,downpour
+Decision Tree,6187,1,0,false_negative,0.2544728941394719,30.3822,78.0949,7,monsoon,downpour
+Decision Tree,5018,0,1,false_positive,0.5449182179336041,28.2929,82.2617,7,monsoon,downpour
+Decision Tree,4927,0,1,false_positive,0.5449182179336041,28.2465,85.3644,6,monsoon,downpour
+Decision Tree,1909,1,0,false_negative,0.4932500306259955,18.431,79.1492,6,monsoon,rain
+Decision Tree,7245,0,1,false_positive,0.7522494245658096,24.042,92.6724,8,monsoon,downpour
+Decision Tree,2841,1,0,false_negative,0.4176231419292032,9.8957,76.9346,8,monsoon,monsoon
+Decision Tree,7176,1,0,false_negative,0.4176231419292032,12.8747,74.9566,7,monsoon,continuous_rain
+Decision Tree,4159,0,1,false_positive,0.5449182179336041,26.1295,91.7056,9,monsoon,rain
+Decision Tree,9584,0,1,false_positive,0.5449182179336041,27.9507,84.415,7,monsoon,downpour
+Decision Tree,3196,1,0,false_negative,0.2544728941394719,30.0667,79.0193,6,monsoon,downpour
+Decision Tree,8459,0,1,false_positive,0.5449182179336041,27.7009,86.726,7,monsoon,downpour
+Decision Tree,8037,0,1,false_positive,0.5449182179336041,27.5748,91.8644,7,monsoon,monsoon
+Decision Tree,6287,0,1,false_positive,0.5348508517444023,19.19,73.009,6,monsoon,downpour
+Decision Tree,7755,0,1,false_positive,0.5449182179336041,27.3543,88.6428,5,spring,downpour
+Decision Tree,6467,1,0,false_negative,0.42772159428911366,6.9762,80.7748,1,winter,monsoon
+Decision Tree,34,0,1,false_positive,0.5449182179336041,26.8572,88.3143,7,monsoon,downpour
+Decision Tree,5965,1,0,false_negative,0.2544728941394719,31.1,77.1645,9,monsoon,downpour
+k-NN,920,1,0,false_negative,0.0,25.1553,93.028,4,spring,downpour
+k-NN,8409,1,0,false_negative,0.05175975562614503,29.5442,81.6254,6,monsoon,continuous_rain
+k-NN,7720,1,0,false_negative,0.21237642656798802,28.2974,83.8,6,monsoon,monsoon
+k-NN,615,0,1,false_positive,0.5341113414252383,27.0605,88.255,9,monsoon,downpour
+k-NN,6328,1,0,false_negative,0.0,27.0998,93.6287,6,monsoon,rain
+k-NN,579,0,1,false_positive,0.5326586961458835,31.0365,77.1213,8,monsoon,downpour
+k-NN,502,0,1,false_positive,0.7617774270133232,29.4085,80.1327,8,monsoon,continuous_rain
+k-NN,7329,1,0,false_negative,0.0,31.0931,77.1675,7,monsoon,downpour
+k-NN,4585,1,0,false_negative,0.3551849477616341,26.3333,91.25,10,post_monsoon,downpour
+k-NN,5427,1,0,false_negative,0.0,35.2646,71.9975,2,winter,snowfall_snowmelt
+k-NN,8457,1,0,false_negative,0.08066702421016383,27.9411,85.6838,7,monsoon,rain
+k-NN,2713,1,0,false_negative,0.3676854286782799,34.0049,73.7526,2,winter,downpour
+k-NN,2952,0,1,false_positive,1.0,30.056,70.6369,9,monsoon,rain
+k-NN,6342,0,1,false_positive,0.9006997931523825,19.1008,84.0502,10,post_monsoon,tropical_cyclone
+k-NN,4361,0,1,false_positive,0.5182410564095271,31.4135,77.895,9,monsoon,downpour
+k-NN,3697,0,1,false_positive,0.7412111307133911,23.8986,91.7599,6,monsoon,downpour
+k-NN,9770,0,1,false_positive,1.0,34.1586,72.8541,9,monsoon,downpour
+k-NN,1805,0,1,false_positive,1.0,18.7833,73.4703,6,monsoon,continuous_rain
+k-NN,2998,1,0,false_negative,0.2529585134272199,27.8569,85.1287,8,monsoon,rain
+k-NN,1058,1,0,false_negative,0.0,31.4711,77.6746,7,monsoon,downpour
+k-NN,7554,1,0,false_negative,0.16349940581152736,26.1309,91.8383,10,post_monsoon,downpour
+k-NN,1157,0,1,false_positive,0.5142623232125271,30.7467,78.4517,7,monsoon,downpour
+k-NN,4933,1,0,false_negative,0.12470147455083253,27.1032,93.6884,7,monsoon,downpour
+k-NN,4222,1,0,false_negative,0.3767118967861044,28.0537,83.961,7,monsoon,downpour
+k-NN,3575,1,0,false_negative,0.0,27.9911,82.3018,8,monsoon,downpour
+k-NN,6970,0,1,false_positive,0.6739912212127136,30.9141,76.818,10,post_monsoon,continuous_rain
+k-NN,8359,0,1,false_positive,1.0,11.6753,92.749,8,monsoon,downpour
+k-NN,5960,0,1,false_positive,1.0,29.0958,80.3125,8,monsoon,downpour
+k-NN,3288,1,0,false_negative,0.0,26.8016,88.0499,10,post_monsoon,downpour
+k-NN,717,1,0,false_negative,0.4532250331511352,27.8871,83.9704,7,monsoon,downpour
+k-NN,915,0,1,false_positive,0.7768022241905417,28.3466,85.0058,8,monsoon,monsoon
+k-NN,4069,1,0,false_negative,0.25429156809388315,27.737,84.6073,8,monsoon,rain
+k-NN,7275,0,1,false_positive,0.8307588071527565,29.1265,81.2574,7,monsoon,downpour
+k-NN,1542,1,0,false_negative,0.26825347511896847,24.3083,91.7333,5,spring,downpour
+k-NN,3380,0,1,false_positive,0.8488906056451021,30.7333,78.4399,7,monsoon,downpour
+k-NN,8231,0,1,false_positive,1.0,26.8042,88.125,8,monsoon,downpour
+k-NN,5587,0,1,false_positive,1.0,28.2265,82.553,6,monsoon,rain
+k-NN,4038,1,0,false_negative,0.4113684377457713,27.1748,88.6458,6,monsoon,rain
+k-NN,8277,1,0,false_negative,0.0,26.8826,88.2806,7,monsoon,continuous_rain
+k-NN,7167,1,0,false_negative,0.0,31.1263,77.3525,7,monsoon,continuous_rain
+k-NN,4081,1,0,false_negative,0.0990806276347396,29.9964,80.201,7,monsoon,downpour
+k-NN,9191,0,1,false_positive,0.6559829854339054,24.5938,72.7308,7,monsoon,continuous_rain
+k-NN,4721,1,0,false_negative,0.0,26.1868,91.6739,9,monsoon,rain
+k-NN,8068,0,1,false_positive,0.614958210245943,29.2385,81.7285,8,monsoon,downpour
+k-NN,3979,1,0,false_negative,0.0,34.9354,73.8295,10,post_monsoon,snowfall_snowmelt
+k-NN,4207,0,1,false_positive,0.5548908679089568,30.5151,78.3684,8,monsoon,downpour
+k-NN,6035,1,0,false_negative,0.3818776959098168,23.73478778,92.72124394,10,post_monsoon,downpour
+k-NN,1891,0,1,false_positive,0.7492018852424085,18.7631,73.347,8,monsoon,continuous_rain
+k-NN,5773,0,1,false_positive,0.8611182188086554,32.1896,77.187,7,monsoon,downpour
+k-NN,4400,0,1,false_positive,1.0,28.4513,82.2801,6,monsoon,rain
+k-NN,5033,1,0,false_negative,0.0,26.1619,91.7697,6,monsoon,rain
+k-NN,3234,1,0,false_negative,0.4908241886496229,33.8911,74.9781,3,spring,continuous_rain
+k-NN,8366,1,0,false_negative,0.27968624533778613,29.7415,81.2467,12,winter,downpour
+k-NN,4506,0,1,false_positive,0.8969415923602844,19.0402,72.9089,8,monsoon,continuous_rain
+k-NN,4020,0,1,false_positive,0.8028038689006871,33.0086,74.9426,9,monsoon,downpour
+k-NN,9353,1,0,false_negative,0.0,19.0176,72.8562,6,monsoon,monsoon
+k-NN,5438,1,0,false_negative,0.4483282665879956,27.1176,88.1069,7,monsoon,downpour
+k-NN,1498,0,1,false_positive,0.5879536561791435,25.5242,92.9914,10,post_monsoon,downpour
+k-NN,8728,1,0,false_negative,0.3889875784998022,28.3594,82.1279,8,monsoon,downpour
+k-NN,4651,0,1,false_positive,1.0,27.0366,88.263,8,monsoon,downpour
+k-NN,4370,1,0,false_negative,0.41963131766072265,35.5063,73.8056,4,spring,continuous_rain
+k-NN,783,1,0,false_negative,0.0,27.2625,87.6017,10,post_monsoon,rain
+k-NN,3,1,0,false_negative,0.286856710636171,28.8378,81.708,7,monsoon,monsoon
+k-NN,1062,0,1,false_positive,0.8718612533656522,30.904,77.0969,7,monsoon,downpour
+k-NN,2022,1,0,false_negative,0.32807226850114807,25.08,75.72,8,monsoon,rain
+k-NN,5553,0,1,false_positive,0.7555084788636688,34.3061,77.3265,8,monsoon,downpour
+k-NN,2240,1,0,false_negative,0.3558083401133232,6.754,80.9514,12,winter,downpour
+k-NN,2760,1,0,false_negative,0.0,25.7428,93.9136,8,monsoon,rain
+k-NN,4890,0,1,false_positive,0.77969164395067,18.2733,83.0645,10,post_monsoon,downpour
+k-NN,6317,1,0,false_negative,0.0,12.8446,75.2476,6,monsoon,rain
+k-NN,8125,1,0,false_negative,0.3761253464108875,28.4197,83.1421,7,monsoon,downpour
+k-NN,5369,1,0,false_negative,0.0,25.5772,91.8666,9,monsoon,continuous_rain
+k-NN,8771,0,1,false_positive,0.7981559389522062,29.139,81.773,8,monsoon,downpour
+k-NN,4123,0,1,false_positive,0.8912545584099534,19.2046,84.1917,10,post_monsoon,tropical_cyclone
+k-NN,7234,1,0,false_negative,0.25371613390403086,28.1778,83.7,10,post_monsoon,downpour
+k-NN,1665,1,0,false_negative,0.24298356124905196,27.5108,86.02,4,spring,downpour
+k-NN,109,0,1,false_positive,0.7739791864820027,29.7986,80.417,6,monsoon,rain
+k-NN,46,1,0,false_negative,0.15414813094836743,28.0,85.71,7,monsoon,monsoon
+k-NN,8131,1,0,false_negative,0.36188766664033095,23.9304,88.2374,7,monsoon,rain
+k-NN,4948,0,1,false_positive,1.0,27.0375,88.2627,8,monsoon,downpour
+k-NN,2148,0,1,false_positive,0.7311696386312445,30.9546,77.1792,10,post_monsoon,downpour
+k-NN,9190,1,0,false_negative,0.0,9.7967,77.0611,6,monsoon,downpour
+k-NN,6487,1,0,false_negative,0.28940638691413284,11.7095,76.074,6,monsoon,monsoon
+k-NN,6363,1,0,false_negative,0.0,27.0875,88.6556,6,monsoon,downpour
+k-NN,2577,0,1,false_positive,1.0,25.203,90.5573,7,monsoon,continuous_rain
+k-NN,5310,0,1,false_positive,1.0,28.2782,84.2758,7,monsoon,rain
+k-NN,9649,0,1,false_positive,0.5556293979461361,25.4749,93.1477,10,post_monsoon,downpour
+k-NN,6187,1,0,false_negative,0.11847036031009721,30.3822,78.0949,7,monsoon,downpour
+k-NN,5018,0,1,false_positive,1.0,28.2929,82.2617,7,monsoon,downpour
+k-NN,5939,0,1,false_positive,1.0,34.1093,73.9067,9,monsoon,rain
+k-NN,8866,1,0,false_negative,0.0,27.7167,85.15,9,monsoon,downpour
+k-NN,7749,0,1,false_positive,0.6926354389624444,12.8806,75.0327,11,post_monsoon,downpour
+k-NN,2789,1,0,false_negative,0.4457253533734726,27.0599,88.4674,9,monsoon,downpour
+k-NN,5425,0,1,false_positive,0.7190140405205224,30.6358,77.5435,7,monsoon,downpour
+k-NN,2733,1,0,false_negative,0.4147117235772169,27.9358,85.1893,7,monsoon,downpour
+k-NN,701,0,1,false_positive,0.5971075950507254,34.2952,75.3226,6,monsoon,downpour
+k-NN,5246,0,1,false_positive,0.7461144357040393,18.7687,73.3679,8,monsoon,continuous_rain
+k-NN,3384,1,0,false_negative,0.0,23.0137,91.7174,8,monsoon,downpour
+k-NN,1682,1,0,false_negative,0.39981728727776944,29.6394,80.7179,6,monsoon,downpour
+k-NN,7176,1,0,false_negative,0.0,12.8747,74.9566,7,monsoon,continuous_rain
+k-NN,4785,1,0,false_negative,0.3028980352444949,27.7565,88.632,6,monsoon,downpour
+k-NN,3196,1,0,false_negative,0.0,30.0667,79.0193,6,monsoon,downpour
+k-NN,8037,0,1,false_positive,1.0,27.5748,91.8644,7,monsoon,monsoon
+k-NN,6467,1,0,false_negative,0.023297123637697734,6.9762,80.7748,1,winter,monsoon
+k-NN,5965,1,0,false_negative,0.0,31.1,77.1645,9,monsoon,downpour
+k-NN,5366,0,1,false_positive,0.9230508802016981,33.0365,74.4889,9,monsoon,continuous_rain
+k-NN,9016,0,1,false_positive,0.7011811302632247,32.3733,77.2498,7,monsoon,downpour
+Gaussian Naive Bayes,920,1,0,false_negative,0.4653812835651306,25.1553,93.028,4,spring,downpour
+Gaussian Naive Bayes,2565,1,0,false_negative,0.08547003562950416,28.4333,83.1202,8,monsoon,continuous_rain
+Gaussian Naive Bayes,8409,1,0,false_negative,0.08346895495300798,29.5442,81.6254,6,monsoon,continuous_rain
+Gaussian Naive Bayes,1132,1,0,false_negative,0.13713124911218225,28.0063,83.7826,7,monsoon,downpour
+Gaussian Naive Bayes,6328,1,0,false_negative,0.3310220396665025,27.0998,93.6287,6,monsoon,rain
+Gaussian Naive Bayes,5240,1,0,false_negative,0.3833354326661151,28.03,84.2945,8,monsoon,rain
+Gaussian Naive Bayes,8953,1,0,false_negative,0.3606444299860602,27.7211,83.4692,12,winter,rain
+Gaussian Naive Bayes,7329,1,0,false_negative,0.13866301738422235,31.0931,77.1675,7,monsoon,downpour
+Gaussian Naive Bayes,4585,1,0,false_negative,0.07211518147627495,26.3333,91.25,10,post_monsoon,downpour
+Gaussian Naive Bayes,8490,1,0,false_negative,0.22278170454748708,11.7792,78.2034,10,post_monsoon,rain
+Gaussian Naive Bayes,5427,1,0,false_negative,0.11462347633593165,35.2646,71.9975,2,winter,snowfall_snowmelt
+Gaussian Naive Bayes,4202,0,1,false_positive,0.5046760945668406,34.1802,74.2718,4,spring,downpour
+Gaussian Naive Bayes,8457,1,0,false_negative,0.3735054199360791,27.9411,85.6838,7,monsoon,rain
+Gaussian Naive Bayes,7610,1,0,false_negative,0.3659871064690004,35.3544,73.0208,7,monsoon,rain
+Gaussian Naive Bayes,2713,1,0,false_negative,0.10662244210369945,34.0049,73.7526,2,winter,downpour
+Gaussian Naive Bayes,4987,1,0,false_negative,0.13238801159538413,27.13862165,88.22551799,8,monsoon,downpour
+Gaussian Naive Bayes,2283,1,0,false_negative,0.135642539051719,28.0004,84.033,6,monsoon,downpour
+Gaussian Naive Bayes,1462,1,0,false_negative,0.12978491878019352,27.4513,87.6093,6,monsoon,downpour
+Gaussian Naive Bayes,8553,1,0,false_negative,0.12718182371644465,25.5144,90.2167,8,monsoon,downpour
+Gaussian Naive Bayes,6342,0,1,false_positive,1.0,19.1008,84.0502,10,post_monsoon,tropical_cyclone
+Gaussian Naive Bayes,5953,1,0,false_negative,0.4311880926753431,7.1145,80.314,5,spring,downpour
+Gaussian Naive Bayes,5084,1,0,false_negative,0.09787810801875649,30.2001,67.003,2,winter,downpour
+Gaussian Naive Bayes,2998,1,0,false_negative,0.3809954106201892,27.8569,85.1287,8,monsoon,rain
+Gaussian Naive Bayes,1058,1,0,false_negative,0.13862136396220456,31.4711,77.6746,7,monsoon,downpour
+Gaussian Naive Bayes,7554,1,0,false_negative,0.07106351323276952,26.1309,91.8383,10,post_monsoon,downpour
+Gaussian Naive Bayes,4933,1,0,false_negative,0.1150544020762133,27.1032,93.6884,7,monsoon,downpour
+Gaussian Naive Bayes,2695,0,1,false_positive,0.5009479811321611,36.1575,72.0903,3,spring,downpour
+Gaussian Naive Bayes,4222,1,0,false_negative,0.1369154882760927,28.0537,83.961,7,monsoon,downpour
+Gaussian Naive Bayes,3575,1,0,false_negative,0.1415669570076613,27.9911,82.3018,8,monsoon,downpour
+Gaussian Naive Bayes,8315,1,0,false_negative,0.1398278015489785,27.5862,80.1306,7,monsoon,downpour
+Gaussian Naive Bayes,8187,1,0,false_negative,0.14250202947516438,29.2027,80.5307,8,monsoon,downpour
+Gaussian Naive Bayes,5496,1,0,false_negative,0.07181652783629147,26.1844,91.7896,6,monsoon,continuous_rain
+Gaussian Naive Bayes,7052,1,0,false_negative,0.12852218076011931,26.8843,88.1835,6,monsoon,downpour
+Gaussian Naive Bayes,3288,1,0,false_negative,0.07706344454646917,26.8016,88.0499,10,post_monsoon,downpour
+Gaussian Naive Bayes,717,1,0,false_negative,0.1369068619976304,27.8871,83.9704,7,monsoon,downpour
+Gaussian Naive Bayes,915,0,1,false_positive,0.9302313075055575,28.3466,85.0058,8,monsoon,monsoon
+Gaussian Naive Bayes,4069,1,0,false_negative,0.3824965532041181,27.737,84.6073,8,monsoon,rain
+Gaussian Naive Bayes,4556,1,0,false_negative,0.39756922440682274,29.184,81.6018,9,monsoon,rain
+Gaussian Naive Bayes,1542,1,0,false_negative,0.4686614055158023,24.3083,91.7333,5,spring,downpour
+Gaussian Naive Bayes,3554,1,0,false_negative,0.1255939669397231,17.5861,73.1742,6,monsoon,downpour
+Gaussian Naive Bayes,4038,1,0,false_negative,0.35940693789312034,27.1748,88.6458,6,monsoon,rain
+Gaussian Naive Bayes,8277,1,0,false_negative,0.07818943934698716,26.8826,88.2806,7,monsoon,continuous_rain
+Gaussian Naive Bayes,7167,1,0,false_negative,0.08414780554486867,31.1263,77.3525,7,monsoon,continuous_rain
+Gaussian Naive Bayes,4081,1,0,false_negative,0.13940246815091728,29.9964,80.201,7,monsoon,downpour
+Gaussian Naive Bayes,5439,1,0,false_negative,0.13797207476400164,28.2324,83.0006,7,monsoon,downpour
+Gaussian Naive Bayes,498,1,0,false_negative,0.23393400694974942,22.5333,89.4,10,post_monsoon,rain
+Gaussian Naive Bayes,4721,1,0,false_negative,0.3597428413301653,26.1868,91.6739,9,monsoon,rain
+Gaussian Naive Bayes,3979,1,0,false_negative,0.0874392456321037,34.9354,73.8295,10,post_monsoon,snowfall_snowmelt
+Gaussian Naive Bayes,5392,1,0,false_negative,0.13854206958113047,27.863,84.914,8,monsoon,downpour
+Gaussian Naive Bayes,9369,0,1,false_positive,0.5080805263870247,34.38663064,76.34158851,4,spring,downpour
+Gaussian Naive Bayes,2400,1,0,false_negative,0.14134325919666116,28.799,82.4712,8,monsoon,downpour
+Gaussian Naive Bayes,8250,1,0,false_negative,0.11821640478005695,22.3507,91.8147,7,monsoon,downpour
+Gaussian Naive Bayes,6035,1,0,false_negative,0.06878340379725617,23.73478778,92.72124394,10,post_monsoon,downpour
+Gaussian Naive Bayes,5393,1,0,false_negative,0.13690163077295503,27.3425,88.2426,9,monsoon,downpour
+Gaussian Naive Bayes,1096,1,0,false_negative,0.3926859196832848,27.9167,84.25,9,monsoon,rain
+Gaussian Naive Bayes,92,1,0,false_negative,0.14601958397936435,28.3875,82.6474,9,monsoon,downpour
+Gaussian Naive Bayes,5033,1,0,false_negative,0.34242684447084093,26.1619,91.7697,6,monsoon,rain
+Gaussian Naive Bayes,3234,1,0,false_negative,0.3774321771293371,33.8911,74.9781,3,spring,continuous_rain
+Gaussian Naive Bayes,9713,1,0,false_negative,0.30936714396560155,34.9033,72.6459,2,winter,rain
+Gaussian Naive Bayes,8366,1,0,false_negative,0.12961207464592886,29.7415,81.2467,12,winter,downpour
+Gaussian Naive Bayes,8396,0,1,false_positive,0.9255689720798951,19.336,73.7793,7,monsoon,monsoon
+Gaussian Naive Bayes,6782,1,0,false_negative,0.13964755481418725,28.2598,84.0999,8,monsoon,downpour
+Gaussian Naive Bayes,8758,1,0,false_negative,0.3862669163127731,33.9823,73.796,9,monsoon,rain
+Gaussian Naive Bayes,3297,1,0,false_negative,0.11712416758907888,22.3312,91.8252,6,monsoon,downpour
+Gaussian Naive Bayes,9432,1,0,false_negative,0.30387483004050925,6.5261,80.1563,6,monsoon,rain
+Gaussian Naive Bayes,2776,1,0,false_negative,0.11465809025594852,20.92931962,92.22263842,6,monsoon,downpour
+Gaussian Naive Bayes,5438,1,0,false_negative,0.12985443717027795,27.1176,88.1069,7,monsoon,downpour
+Gaussian Naive Bayes,8728,1,0,false_negative,0.14168887194795773,28.3594,82.1279,8,monsoon,downpour
+Gaussian Naive Bayes,6663,1,0,false_negative,0.14206438465084126,29.3833,81.3167,8,monsoon,downpour
+Gaussian Naive Bayes,6921,0,1,false_positive,0.5074737751694066,33.5808,74.9035,4,spring,downpour
+Gaussian Naive Bayes,4914,1,0,false_negative,0.08046982726869303,26.908,87.9258,8,monsoon,continuous_rain
+Gaussian Naive Bayes,4370,1,0,false_negative,0.36321503992870513,35.5063,73.8056,4,spring,continuous_rain
+Gaussian Naive Bayes,783,1,0,false_negative,0.24429057732670403,27.2625,87.6017,10,post_monsoon,rain
+Gaussian Naive Bayes,2022,1,0,false_negative,0.38633824913500353,25.08,75.72,8,monsoon,rain
+Gaussian Naive Bayes,2317,0,1,false_positive,0.5219530096525375,32.0996,77.1586,3,spring,downpour
+Gaussian Naive Bayes,2240,1,0,false_negative,0.09621557371392454,6.754,80.9514,12,winter,downpour
+Gaussian Naive Bayes,538,1,0,false_negative,0.13949135919896663,30.1281,78.3221,7,monsoon,downpour
+Gaussian Naive Bayes,7873,1,0,false_negative,0.37911986063999314,28.1855,83.6527,7,monsoon,rain
+Gaussian Naive Bayes,2760,1,0,false_negative,0.33609451138280927,25.7428,93.9136,8,monsoon,rain
+Gaussian Naive Bayes,9435,1,0,false_negative,0.14250621886547063,29.5866,80.2154,8,monsoon,downpour
+Gaussian Naive Bayes,6317,1,0,false_negative,0.3392377047986175,12.8446,75.2476,6,monsoon,rain
+Gaussian Naive Bayes,5361,0,1,false_positive,0.5461341216803529,33.2359,75.2439,3,spring,snowfall_snowmelt
+Gaussian Naive Bayes,8125,1,0,false_negative,0.13781362841693867,28.4197,83.1421,7,monsoon,downpour
+Gaussian Naive Bayes,5369,1,0,false_negative,0.07659160238764162,25.5772,91.8666,9,monsoon,continuous_rain
+Gaussian Naive Bayes,4123,0,1,false_positive,1.0,19.2046,84.1917,10,post_monsoon,tropical_cyclone
+Gaussian Naive Bayes,7234,1,0,false_negative,0.08166895191528639,28.1778,83.7,10,post_monsoon,downpour
+Gaussian Naive Bayes,8131,1,0,false_negative,0.3609325764050908,23.9304,88.2374,7,monsoon,rain
+Gaussian Naive Bayes,2340,1,0,false_negative,0.38276998274964075,29.356,81.3098,7,monsoon,rain
+Gaussian Naive Bayes,9190,1,0,false_negative,0.11127229176241549,9.7967,77.0611,6,monsoon,downpour
+Gaussian Naive Bayes,6363,1,0,false_negative,0.12752135551080085,27.0875,88.6556,6,monsoon,downpour
+Gaussian Naive Bayes,7711,1,0,false_negative,0.12338719842897178,25.5084,90.2191,6,monsoon,downpour
+Gaussian Naive Bayes,4874,1,0,false_negative,0.13809381934663165,27.8884,85.2118,8,monsoon,downpour
+Gaussian Naive Bayes,6187,1,0,false_negative,0.13933858040868555,30.3822,78.0949,7,monsoon,downpour
+Gaussian Naive Bayes,2799,1,0,false_negative,0.37955877044575936,27.8173,83.4643,7,monsoon,rain
+Gaussian Naive Bayes,6995,1,0,false_negative,0.1370166102354693,27.9196,83.8799,7,monsoon,downpour
+Gaussian Naive Bayes,1909,1,0,false_negative,0.36623215058067504,18.431,79.1492,6,monsoon,rain
+Gaussian Naive Bayes,8866,1,0,false_negative,0.14288110639029905,27.7167,85.15,9,monsoon,downpour
+Gaussian Naive Bayes,9416,0,1,false_positive,0.9117869222921442,26.7225,95.0281,7,monsoon,monsoon
+Gaussian Naive Bayes,2789,1,0,false_negative,0.13635199337829307,27.0599,88.4674,9,monsoon,downpour
+Gaussian Naive Bayes,7272,1,0,false_negative,0.09683480672449665,6.99,81.0567,12,winter,downpour
+Gaussian Naive Bayes,2733,1,0,false_negative,0.13524014241266744,27.9358,85.1893,7,monsoon,downpour
+Gaussian Naive Bayes,9538,1,0,false_negative,0.13478454372210066,27.4385,87.0898,8,monsoon,downpour
+Gaussian Naive Bayes,3384,1,0,false_negative,0.12162444656691056,23.0137,91.7174,8,monsoon,downpour
+Gaussian Naive Bayes,1682,1,0,false_negative,0.13813261220841436,29.6394,80.7179,6,monsoon,downpour
+Gaussian Naive Bayes,7176,1,0,false_negative,0.07146521375379547,12.8747,74.9566,7,monsoon,continuous_rain
+Gaussian Naive Bayes,9060,1,0,false_negative,0.11487556798746544,21.06313524,92.19566765,6,monsoon,downpour
+Gaussian Naive Bayes,62,1,0,false_negative,0.3837826859895869,29.7334,79.6367,7,monsoon,rain
+Gaussian Naive Bayes,4785,1,0,false_negative,0.12762525905215877,27.7565,88.632,6,monsoon,downpour
+Gaussian Naive Bayes,3196,1,0,false_negative,0.13836040501100055,30.0667,79.0193,6,monsoon,downpour
+Gaussian Naive Bayes,1899,1,0,false_negative,0.14703965443698847,29.3083,81.057,9,monsoon,downpour
+Gaussian Naive Bayes,8037,0,1,false_positive,0.9191915493590896,27.5748,91.8644,7,monsoon,monsoon
+Gaussian Naive Bayes,5965,1,0,false_negative,0.14639788052889663,31.1,77.1645,9,monsoon,downpour
+Gaussian Naive Bayes,9828,1,0,false_negative,0.1344173069041542,27.4083,87.2739,8,monsoon,downpour
+Gaussian Naive Bayes,5623,1,0,false_negative,0.08265053416501365,27.6363,86.2326,8,monsoon,continuous_rain

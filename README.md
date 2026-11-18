@@ -15,7 +15,7 @@
 
 **A narrative survey of machine-learning approaches to landslide studies, paired with a reproducible experiment in event classification and coordinate clustering.**
 
-[PDF report](Landslide_ML_Survey_Report.pdf) · [Survey article](LANDSLIDE_ML_SURVEY.md) · [Experiment](#-illustrative-experiment) · [Workflow](#-analysis-workflow) · [Quick start](#-quick-start) · [More docs](#-more-documentation)
+[PDF report](Landslide_ML_Survey_Report.pdf) · [Survey article](LANDSLIDE_ML_SURVEY.md) · [Experiment](#-illustrative-experiment) · [Workflow](#-analysis-workflow) · [Reproduce](#-reproduce-the-analysis) · [More docs](#-more-documentation)
 
 </div>
 
@@ -28,11 +28,11 @@ This repository is organized as a review/survey article plus an illustrative ana
 - The [survey article](LANDSLIDE_ML_SURVEY.md) reviews problem framing, common ML methods, evaluation, and validation pitfalls in landslide research.
 - **Classification:** Logistic regression, decision tree, k-nearest neighbors, and Gaussian Naive Bayes classify recorded events by known fatality outcome.
 - **Clustering:** K-means and agglomerative hierarchical clustering group the events' latitude/longitude coordinates.
-- **Evaluation:** Fatal-class recall, F1-score, and ROC-AUC compare classifiers; silhouette score compares coordinate-cluster separation.
+- **Evaluation:** Fatal-class F1 tunes classifiers against a most-frequent baseline; held-out recall, confusion matrices, and ROC-AUC expose error tradeoffs. Silhouette score compares coordinate-cluster separation.
 
 The illustrative experiment uses catalog records from **Afghanistan, Bangladesh, Bhutan, India, Nepal, Pakistan, and Sri Lanka**. Maldives is included in the map viewport but has no records in the filtered dataset.
 
-> **Scope:** This is event-fatality classification and exploratory clustering, not a susceptibility map, landslide-occurrence forecast, or operational warning system.
+> **Scope and objective:** The scientific objective is to compare how well event metadata distinguishes recorded landslides with known fatalities from recorded events with a reported zero fatality count. This can support retrospective inventory analysis, but it cannot warn about an event before it occurs. The tuning objective is fatal-class F1 (balancing precision and recall), compared with a most-frequent-class baseline; held-out recall, confusion matrices, and ROC-AUC describe the safety-relevant miss/false-alarm tradeoff. This is not a susceptibility map, landslide-occurrence forecast, or operational warning system.
 
 ## 📈 Outputs and visualizations
 
@@ -46,6 +46,18 @@ Run the analysis script to generate the figures, processed inventory, forecasts,
 | --- | --- |
 | [![Monthly recorded events with a historical seasonal-average projection](landslide_monthly_forecast.png)](landslide_monthly_forecast.png) | [![Seasonal distribution of landslide records by country](landslide_seasonal_country_clusters.png)](landslide_seasonal_country_clusters.png) |
 
+| Monthly holdout residuals | |
+| --- | --- |
+| [![Monthly seasonal-baseline holdout residual plots](landslide_forecast_residuals.png)](landslide_forecast_residuals.png) | |
+
+| Exploratory distributions | Numeric feature correlations |
+| --- | --- |
+| [![EDA distributions for the landslide inventory](landslide_eda_distributions.png)](landslide_eda_distributions.png) | [![Spearman correlation heatmap](landslide_eda_correlations.png)](landslide_eda_correlations.png) |
+
+| Potential outliers for review | Held-out confusion matrices |
+| --- | --- |
+| [![Outlier review boxplots](landslide_eda_outliers.png)](landslide_eda_outliers.png) | [![Classifier confusion matrices](classification_confusion_matrices.png)](classification_confusion_matrices.png) |
+
 **Forecast caveat:** the local source catalog ends in September 2017 globally, and the South Asia subset ends in October 2016. The red future-period line is a historical calendar-month average, not a prediction of true future landslide incidence.
 
 ## ✨ What the project does
@@ -54,11 +66,12 @@ Run the analysis script to generate the figures, processed inventory, forecasts,
 | --- | --- |
 | Load data | Read a local landslide CSV, or create synthetic sample data if it is unavailable |
 | Filter events | Focus on South Asian countries and rainfall-related triggers without clipping locations to subregions |
-| Prepare features | Derive time features and exclude records with unknown fatality labels from classification |
+| Prepare features | Derive time features, preserve unknown fatality labels, and exclude them from classification |
+| Explore data | Summarize distributions, inspect correlations/outliers, and report data-derived modeling implications |
 | Analyze time patterns | Aggregate monthly records, evaluate a seasonal baseline on a chronological holdout, and forecast 12 months |
 | Cluster seasonal profiles | Group countries by normalized winter, spring, monsoon, and post-monsoon record shares |
 | Explore coordinates | Compare K-means and agglomerative hierarchical clustering at three groups |
-| Compare classifiers | Train four models and report fatal-class recall, F1, and ROC-AUC |
+| Compare classifiers | Tune four models with stratified cross-validation against a most-frequent baseline, then report held-out fatal-class metrics |
 | Save results | Export processed records, forecasts, cluster profiles, and visualizations |
 
 ## 🧭 Analysis workflow
@@ -88,51 +101,64 @@ The script drops rows without usable coordinates, retains unknown fatality count
 - `fatal_class = 1` when the reported fatality count is greater than zero
 - `fatal_class = 0` when the reported fatality count is zero
 
-Dates are used to derive month, year, and a broad season category (`winter`, `spring`, `monsoon`, or `post_monsoon`). For classification, numeric features are imputed and scaled; categorical features are encoded for model input.
+Dates are used to derive month, year, and a broad season category (`winter`, `spring`, `monsoon`, or `post_monsoon`). Records with missing fatality counts stay unlabeled and are excluded, never recoded as non-fatal. The model pipeline imputes numeric inputs with training-fold medians, applies `StandardScaler`, fills missing categorical inputs with `unknown`, and one-hot encodes categories with unknown-category handling. Every learned transform is fit inside each CV training fold; the held-out test partition is not used to fit preprocessing.
 
-### 4. Monthly trends and future-count projection
+### 4. Exploratory data analysis
 
-The script counts dated records by month, filling gaps between the first and last recorded months with zero counts. It evaluates a calendar-month seasonal-average baseline against the final 12 months of observed data and then projects one year forward.
+The script reports numeric summaries, fatality-label coverage and prevalence, fatality-count quantiles, season-specific fatal-event shares, and Spearman correlations. EDA uses only training events and records with unknown outcomes; the held-out test events are excluded. It writes distribution, correlation-heatmap, and boxplot figures. Boxplot outliers are review candidates, not records automatically removed from the inventory.
+
+On the current filtered catalog, 345 of 1,845 records (18.7%) have unknown fatality counts; among the 1,500 known labels, 40.1% are fatal. Fatality counts are strongly right-skewed (median 0, 75th percentile 2, maximum 5,000), so the distribution is plotted on a `log1p` scale. Latitude and longitude have a moderate negative rank association (Spearman rho = -0.45), reflecting the geographic spread; this does not justify removing spatial extremes. These observations motivate preserving unknown outcomes, stratifying the split, tuning against fatal-class F1, scaling numeric features for k-NN, and one-hot encoding categories without inventing an ordinal order. The fatality count itself is not a model input.
+
+For these plots and summaries, the EDA subset is the 1,200 labeled training events plus all 345 unknown-outcome records; none of the 300 held-out test events is inspected during EDA. Among training labels, the fatal-event share is 40.1%; season-specific shares range from 36.8% post-monsoon to 49.3% spring, descriptive differences that are not treated as causal effects.
+
+All learned preprocessing remains in the modeling pipeline: numeric median imputation and `StandardScaler`, plus categorical constant imputation and one-hot encoding, are fit separately within each cross-validation training fold. The descriptive plots do not determine imputation values or use held-out test examples/scores to select a model.
+
+### 5. Monthly trends and future-count projection
+
+The script counts dated records by month, filling gaps between the first and last recorded months with zero counts. It evaluates a calendar-month seasonal-average baseline against the final 12 months of observed data and then projects one year forward. The chronological holdout residuals are plotted over time and by distribution; the report includes MAE, RMSE, and mean error (actual minus forecast).
 
 The output describes **catalog records**, not complete landslide incidence. Reporting coverage may vary over time, and a month with no records is not proof that no landslide occurred. The CSV includes the forecast period and method label for transparency.
 
-### 5. Seasonal clustering of countries
+### 6. Seasonal clustering of countries
 
 For countries with at least 12 dated records, the script converts seasonal event counts into within-country proportions and applies K-means to the four-season profiles. It compares eligible cluster compositions against a distance-based baseline.
 
-### 6. Spatial clustering
+### 7. Spatial clustering
 
 K-means and agglomerative hierarchical clustering are applied to event latitude and longitude across the selected South Asian countries, using **three clusters** for comparison. The longitude/latitude coordinates are treated as descriptive features, not as ground-truth hazard regions.
 
 The clusters are **descriptive groupings of recorded coordinates**, not validated hazard zones or predictions of future events.
 
-### 7. Fatality classification
+### 8. Fatality classification
 
-The script uses a stratified train/test split and compares:
+The script reserves a stratified 20% test set before any model selection. On the remaining 80%, it uses five-fold stratified cross-validation and grid search to tune each pipeline by mean fatal-class F1. Imputation, scaling, and encoding are fitted inside each CV fold. The selected models are evaluated once on the untouched test set:
 
 - Logistic Regression
 - Decision Tree
 - k-Nearest Neighbors (k-NN)
 - Gaussian Naive Bayes
 
-Reported metrics include accuracy, fatal-class precision, fatal-class recall, fatal-class F1-score, ROC-AUC, and a confusion matrix. Recall is highlighted because missed fatal events are important to identify in sparse, noisy event catalogs.
+The most-frequent baseline predicts the training-set majority class for every test record. Reported held-out metrics include accuracy, fatal-class precision, fatal-class recall, fatal-class F1-score, ROC-AUC, false-positive/false-negative counts, and a confusion matrix. The metrics CSV also records the best mean CV F1 and selected hyperparameters. Recall is highlighted because missed fatal events are important to identify in sparse, noisy event catalogs.
 
-### 8. Evaluation and visualization
+### 9. Evaluation and visualization
 
-The pipeline prints model-level classification reports and a comparison table, then saves temporal, seasonal, and spatial visualizations plus ROC curves. It also exports the cleaned data, monthly forecasts, and seasonal country profiles to CSV.
+The pipeline prints model-level classification reports and a comparison table, then saves temporal, seasonal, spatial, EDA, confusion-matrix, and ROC visualizations. It exports the cleaned data, monthly forecasts, seasonal country profiles, metrics, and individual held-out classifier errors to CSV.
 
 ## 📄 Illustrative experiment
 
-The current catalog run retains **1,845** South Asian rainfall-triggered event records. Fatality counts are unknown for 345 records, so the classification uses the remaining **1,500 known labels** and evaluates them on a random 80/20 split.
+The current catalog run retains **1,845** South Asian rainfall-triggered event records. Fatality counts are unknown for 345 records, so the classification uses the remaining **1,500 known labels**: 1,200 training events for five-fold CV/grid search and an untouched 300-event test set. The test set contains 180 non-fatal and 120 fatal events.
 
-| Classifier | Fatal recall | Fatal F1 | ROC-AUC |
-| --- | ---: | ---: | ---: |
-| Logistic regression | 0.4750 | 0.5044 | 0.6094 |
-| Decision tree | **0.5333** | **0.5289** | 0.6413 |
-| k-NN | 0.4667 | 0.5185 | **0.6775** |
-| Gaussian Naive Bayes | 0.1500 | 0.2400 | 0.6207 |
+| Classifier | Best CV F1 | Test accuracy | Fatal precision | Fatal recall | Fatal F1 | ROC-AUC | False negatives | False positives |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Most-frequent baseline | 0.0000 | 0.6000 | 0.0000 | 0.0000 | 0.0000 | 0.5000 | 120 | 0 |
+| Logistic regression | 0.4413 | 0.6267 | 0.5435 | 0.4167 | 0.4717 | 0.5930 | 70 | 42 |
+| Decision tree | **0.5881** | **0.6567** | 0.5486 | **0.8000** | **0.6508** | **0.7104** | **24** | 79 |
+| k-NN | 0.5113 | 0.6433 | 0.5596 | 0.5083 | 0.5328 | 0.6664 | 59 | 48 |
+| Gaussian Naive Bayes | 0.2489 | 0.6200 | **0.6000** | 0.1500 | 0.2400 | 0.6207 | 102 | 12 |
 
-With three coordinate clusters, the silhouette scores are **0.6070** for K-means and **0.5728** for agglomerative clustering. These results describe one random split and one coordinate representation, not a definitive map of landslide risk.
+The decision tree improves substantially over the majority baseline (fatal recall 0.8000 vs. 0 and fatal F1 0.6508 vs. 0), while flagging 79 non-fatal events as fatal. Gaussian Naive Bayes produces fewer false alarms (12) but misses 102 of 120 fatal events. This threshold-dependent tradeoff shows why accuracy alone is inadequate here. The `classification_error_analysis.csv` file lists each held-out false positive and false negative with its input features for further review. The feature set lacks terrain, rainfall intensity, geology, and exposure, so the experiment cannot establish the causes of individual mistakes.
+
+With three coordinate clusters, the silhouette scores are **0.6070** for K-means and **0.5728** for agglomerative clustering. Classifier scores describe this particular random split and feature set, not a test of transfer to future periods or unseen regions and not a definitive map of landslide risk.
 
 The [survey article](LANDSLIDE_ML_SURVEY.md) gives the complete experiment protocol, results, interpretation, limitations, and references.
 
@@ -217,12 +243,12 @@ This score measures how clearly the coordinates form groups. It does not measure
 
 ### 5. Training and testing the models
 
-The data is split into:
+The data is split before model selection into:
 
-- **80% training data** — used to teach the models.
-- **20% test data** — used to check their predictions on records they did not train on.
+- **80% training data** — used for model selection and fitting.
+- **20% test data** — kept untouched until final evaluation, to check predictions on records the models did not train or tune against.
 
-The split is random but keeps roughly the same fatal/non-fatal proportions in each part. It is not a test of future events or entirely new locations.
+The split is random but keeps roughly the same fatal/non-fatal proportions in each part. Inside the training set, five-fold stratified cross-validation measures each hyperparameter combination; grid search selects the one with the highest mean fatal-class F1. The final test scores are not used to select parameters. This is not a test of future events or entirely new locations.
 
 **Example:** With 1,000 records, an 80/20 split gives about 800 training records and 200 test records.
 
@@ -230,7 +256,7 @@ The four models learn in different ways:
 
 - **Logistic Regression** estimates the chance that an event is fatal.
 - **Decision Tree** makes predictions through a sequence of feature-based decisions.
-- **k-Nearest Neighbors** looks at the five most similar training examples and uses their labels.
+- **k-Nearest Neighbors** looks at a tuned number of similar training examples and uses their labels.
 - **Gaussian Naive Bayes** estimates class probabilities using a simplifying assumption that features are independent.
 
 **Example:** If a classifier assigns an event a fatal probability of `0.80`, its default classification threshold of `0.50` labels it fatal. This probability is a model estimate, not a guarantee.
@@ -291,58 +317,123 @@ Running the script from the project directory creates or updates:
 
 | Output | Description |
 | --- | --- |
-| `Landslide_ML_Survey_Report.pdf` | Illustrated survey and experiment report, formatted as a two-column research article |
 | `landslide_monthly_forecast.png` | Monthly catalog counts, holdout baseline, and historical seasonal-average projection for future dates |
+| `landslide_forecast_residuals.png` | Chronological holdout residuals over time and their distribution |
 | `landslide_monthly_forecast.csv` | Future 12-month historical seasonal-mean projections, with latest data month and method |
 | `landslide_seasonal_country_clusters.png` | Heatmap of country-level seasonal event shares |
 | `country_seasonal_clusters.csv` | Seasonal shares, event counts, and cluster labels by country |
 | `landslide_spatial_clusters.png` | Scatter plot of coordinate clusters and centers |
-| `roc_curves.png` | ROC curves comparing classifier discrimination |
-| `classification_metrics.csv` | Numeric accuracy, precision, recall, F1, and ROC-AUC for each classifier |
+| `landslide_eda_distributions.png` | Numeric distributions, known-label balance, and fatal-event share by season |
+| `landslide_eda_correlations.png` | Spearman heatmap for numeric classifier inputs |
+| `landslide_eda_outliers.png` | Boxplots for coordinate/fatality outlier review; no automatic removal |
+| `roc_curves.png` | Held-out ROC curves comparing classifier discrimination |
+| `classification_confusion_matrices.png` | Held-out error counts for the baseline and all classifiers |
+| `classification_metrics.csv` | Held-out metrics, false-positive/negative counts, best CV F1, and selected parameters |
+| `classification_error_analysis.csv` | Individual held-out false positives and false negatives with model inputs |
 | `processed_landslide_data.csv` | Filtered and processed records, including derived fields |
 
 Outputs are written relative to the current working directory.
 
-## 🚀 Quick start
+## 🚀 Reproduce the analysis
 
-### Requirements
+Follow these steps to reproduce the experiment and regenerate its CSV tables and figures. The commands below assume a Unix-like shell; equivalent Windows PowerShell commands follow.
 
-- Python 3
-- pandas
-- NumPy
-- scikit-learn
-- Matplotlib
-- Seaborn
+### 1. Get the project and source data
 
-### Install dependencies
+If you do not already have a project checkout:
 
 ```bash
-python -m pip install pandas numpy scikit-learn matplotlib seaborn
+git clone https://github.com/roshan801302/landslide-analysis-south-asia.git
+cd landslide-analysis-south-asia
 ```
 
-### Run the analysis
+The analysis script does **not** download the catalog. For the reported real-data results, obtain the NASA [Global Landslide Catalog export](https://catalog.data.gov/dataset/global-landslide-catalog-export) and make sure the CSV is present as:
+
+```text
+Global_Landslide_Catalog_Export_rows.csv
+```
+
+Place it in the repository root (recommended), or in a `data/` directory. The loader also checks the current working directory. The checked-in experiment used 11,033 source rows; filtering to rainfall-triggered South Asian events retains 1,845 records, including 1,500 known fatality labels and 345 unknown labels. The source catalog is a historical snapshot, not live data.
+
+At startup, verify that the console says it loaded `Global_Landslide_Catalog_Export_rows.csv`. If the file cannot be found, the script deliberately creates synthetic sample data instead. Synthetic output is useful to exercise the workflow, but **will not reproduce the catalog metrics in this README**.
+
+### 2. Create and activate a clean Python environment
+
+The pinned dependency set was tested with **Python 3.14.4**. Use Python 3.14 for the closest match.
+
+```bash
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+The repository's [`requirements.txt`](requirements.txt) pins NumPy, pandas, scikit-learn, Matplotlib, and Seaborn versions. Confirm the environment is healthy:
+
+```bash
+python --version
+python -m pip check
+```
+
+### 3. Run the full analysis
+
+For a clean output location that does not overwrite generated files in the repository, run the script from a `results/` directory. The data loader still finds the CSV beside the script:
+
+```bash
+mkdir -p results
+cd results
+python ../run_landslide_analysis.py
+```
+
+Alternatively, run from the repository root with `python run_landslide_analysis.py`; this writes to and replaces output files in that directory. The script runs EDA, monthly trend validation/projection, seasonal and coordinate clustering, classifier tuning, and held-out evaluation in one invocation. There is one analysis script; the PDF/DOCX report files are reference documents and are not generated by this command.
+
+### 4. Check the reproduced run
+
+For the catalog snapshot and pinned dependencies, startup should report 11,033 source rows, 1,845 filtered events, and 1,500 labeled classifier examples. The stratified split uses `random_state=42`, leaving 1,200 training and 300 held-out test events. Grid search uses five stratified folds on the training partition only; the most-frequent baseline is included for comparison. Numeric imputation/scaling and categorical imputation/one-hot encoding are fit inside each fold.
+
+The decision-tree row in `classification_metrics.csv` should be close to the reported test results: fatal recall **0.8000**, fatal F1 **0.6508**, and ROC-AUC **0.7104**. Metrics are split-dependent; if the dataset snapshot, Python/package versions, or code differs, results can differ. The projected future-month dates also depend on the date when the analysis is run.
+
+`classification_error_analysis.csv` contains the models' held-out false positives and false negatives. The EDA plots summarize training examples plus events with unknown outcomes; test examples are excluded. The monthly baseline is separately evaluated on a chronological 12-month holdout and its residual plot is written to `landslide_forecast_residuals.png`.
+
+### Windows PowerShell
 
 From the project directory:
 
-```bash
-python run_landslide_analysis.py
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python -m pip check
+New-Item -ItemType Directory -Force results | Out-Null
+Set-Location results
+python ..\run_landslide_analysis.py
 ```
 
-To use the real-data path, place `Global_Landslide_Catalog_Export_rows.csv` in the project directory. Check the console output to confirm whether the CSV or synthetic fallback was used.
+## 📦 Dependencies
+
+All runtime dependencies are declared and version-pinned in [`requirements.txt`](requirements.txt). Install them into an isolated environment with `python -m pip install -r requirements.txt`; no separate conda-only packages or manual package installs are required.
 
 ## 🗂️ Project files
 
 ```text
 .
-├── run_landslide_analysis.py          # Analysis pipeline
+├── run_landslide_analysis.py          # End-to-end analysis pipeline
+├── requirements.txt                   # Reproducible, pinned runtime dependencies
 ├── Global_Landslide_Catalog_Export_rows.csv  # Optional input dataset
 ├── LANDSLIDE_ML_SURVEY.md             # Focused ML survey and illustrative experiment
-├── Landslide_ML_Survey_Report.pdf     # Illustrated, print-ready research report
+├── Landslide_ML_Survey_Report.pdf     # Reference report (not generated by the analysis script)
 ├── processed_landslide_data.csv       # Generated processed data
 ├── landslide_monthly_forecast.csv     # Generated seasonal-baseline forecast
 ├── country_seasonal_clusters.csv      # Generated country seasonal profiles
 ├── classification_metrics.csv        # Generated classifier metrics
+├── classification_error_analysis.csv # Held-out misclassified events
 ├── landslide_monthly_forecast.png     # Generated time-series visualization
+├── landslide_forecast_residuals.png   # Generated time-series residual diagnostics
+├── landslide_eda_distributions.png    # Generated EDA distributions
+├── landslide_eda_correlations.png     # Generated EDA correlation heatmap
+├── landslide_eda_outliers.png         # Generated outlier review boxplots
+├── classification_confusion_matrices.png # Generated held-out confusion matrices
 ├── landslide_seasonal_country_clusters.png  # Generated seasonal-cluster heatmap
 ├── landslide_spatial_clusters.png     # Generated clustering plot
 └── roc_curves.png                     # Generated ROC plot
@@ -355,7 +446,7 @@ Generated files may not exist until the script has run.
 - **Data handling:** pandas, NumPy
 - **Modeling:** seasonal-average time-series baseline, scikit-learn pipelines, K-means, Logistic Regression, Decision Tree, k-NN, Gaussian Naive Bayes
 - **Visualization:** Matplotlib, Seaborn
-- **Evaluation:** silhouette score, precision, recall, F1-score, ROC-AUC, confusion matrix
+- **Evaluation:** silhouette score, precision, recall, F1-score, ROC-AUC, confusion matrix, MAE, RMSE, and holdout residuals
 
 <a id="important-limitations"></a>
 ## ⚠️ Important limitations

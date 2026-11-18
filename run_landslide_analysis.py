@@ -8,9 +8,11 @@ on South Asian records from the Global Landslide Catalog.
 This script performs:
 1. Data Acquisition & Loading - NASA Global Landslide Catalog (GLC) with synthetic fallback
 2. Data Cleaning & Preprocessing - Pipeline with imputation, scaling, encoding
-3. Unsupervised Spatial Clustering - K-means/Hierarchical clustering with Silhouette analysis
-4. Supervised Classification - Fatal vs Non-fatal prediction using 4 classifiers
-5. Evaluation & Reporting - Comprehensive metrics with ROC curves
+3. Exploratory Data Analysis - Training-partition distributions and diagnostics
+4. Temporal and seasonal analysis - Catalog-count baselines and country profiles
+5. Unsupervised Spatial Clustering - K-means and hierarchical methods
+6. Supervised Classification - Cross-validation tuning and baseline comparison
+7. Evaluation & Reporting - Held-out metrics, error analysis, and ROC curves
 
 Author: Senior ML Engineer (Research Implementation)
 """
@@ -27,7 +29,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.colors import BoundaryNorm, ListedColormap
 
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
@@ -44,6 +46,7 @@ from sklearn.metrics import (
     classification_report,
     confusion_matrix,
 )
+from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.neighbors import KNeighborsClassifier
@@ -74,10 +77,8 @@ def install_instructions():
     print("=" * 80)
     print("INSTALLATION INSTRUCTIONS")
     print("=" * 80)
-    print("To install the required libraries, run the following command:")
-    print("\npip install pandas numpy scikit-learn matplotlib seaborn")
-    print("\nOr with conda:")
-    print("\nconda install pandas numpy scikit-learn matplotlib seaborn")
+    print("From the project directory, create an environment and install:")
+    print("\npython -m pip install -r requirements.txt")
     print("=" * 80)
     print()
 
@@ -430,10 +431,172 @@ def clean_and_preprocess(df):
     return df_clean, X_cluster, X_class, y_class, preprocessor
 
 
+def perform_exploratory_data_analysis(df_clean):
+    """Summarize and visualize the filtered inventory before model fitting."""
+    print("\n" + "=" * 80)
+    print("3. TRAINING-PARTITION EXPLORATORY DATA ANALYSIS")
+    print("=" * 80)
+
+    numeric_features = ['latitude', 'longitude', 'month', 'year']
+    available_numeric = [
+        column for column in numeric_features if column in df_clean.columns
+    ]
+    numeric_summary = df_clean[available_numeric].describe().T
+    numeric_summary['median'] = df_clean[available_numeric].median()
+    numeric_summary['skew'] = df_clean[available_numeric].skew()
+    print("\nNumeric feature summaries:")
+    print(numeric_summary.round(3).to_string())
+
+    class_counts = (
+        df_clean['fatal_class'].value_counts(dropna=True)
+        .reindex([0, 1], fill_value=0)
+        .astype(int)
+    )
+    known_labels = int(class_counts.sum())
+    unknown_labels = int(df_clean['fatal_class'].isna().sum())
+    fatal_rate = float(class_counts.get(1, 0) / known_labels) if known_labels else 0
+    print(
+        f"\nKnown fatality labels: {known_labels}; unknown labels: "
+        f"{unknown_labels}; fatal share among known labels: {fatal_rate:.1%}"
+    )
+
+    if 'fatality_count' in df_clean.columns:
+        known_fatalities = df_clean['fatality_count'].dropna()
+        if not known_fatalities.empty:
+            print(
+                "Fatality-count distribution (known labels): "
+                f"median={known_fatalities.median():.1f}, "
+                f"75th percentile={known_fatalities.quantile(0.75):.1f}, "
+                f"maximum={known_fatalities.max():.1f}"
+            )
+
+    season_rates = (
+        df_clean.dropna(subset=['fatal_class'])
+        .groupby('season', observed=False)['fatal_class']
+        .mean()
+        .sort_values(ascending=False)
+    )
+    if not season_rates.empty:
+        print(
+            "Observed fatal-event share by season (descriptive, not used for "
+            "feature selection): "
+            + ", ".join(
+                f"{season}={rate:.1%}" for season, rate in season_rates.items()
+            )
+        )
+
+    correlation_features = [
+        column for column in ('latitude', 'longitude', 'month')
+        if column in df_clean.columns
+    ]
+    correlation = df_clean[correlation_features].corr(method='spearman')
+    if len(correlation_features) > 1:
+        upper_triangle = correlation.where(
+            np.triu(np.ones(correlation.shape), k=1).astype(bool)
+        )
+        strongest_pair = upper_triangle.abs().stack().idxmax()
+        strongest_correlation = correlation.loc[strongest_pair[0], strongest_pair[1]]
+        print(
+            f"Strongest numeric-feature Spearman association: "
+            f"{strongest_pair[0]} vs {strongest_pair[1]} "
+            f"(rho={strongest_correlation:.3f})"
+        )
+
+    print(
+        "\nModeling implications: missing fatality labels remain excluded rather "
+        "than imputed as non-fatal; stratification preserves the observed class "
+        "mix; fatal-class F1 is the tuning objective; numeric features are "
+        "scaled for distance-based k-NN, and categorical features are "
+        "one-hot encoded without imposing an ordinal relationship."
+    )
+
+    fig, axes = plt.subplots(2, 3, figsize=(16, 9))
+    for column, ax, color in (
+        ('latitude', axes[0, 0], '#5470c6'),
+        ('longitude', axes[0, 1], '#2f855a'),
+    ):
+        sns.histplot(
+            data=df_clean, x=column, bins=30, kde=True, ax=ax, color=color
+        )
+        ax.set_title(f'{column.title()} distribution')
+
+    sns.countplot(data=df_clean, x='month', ax=axes[0, 2], color='#ed8936')
+    axes[0, 2].set_title('Recorded events by month')
+    axes[0, 2].set_xlabel('Month (0 = unavailable)')
+
+    log_fatalities = np.log1p(df_clean['fatality_count'].dropna())
+    sns.histplot(log_fatalities, bins=30, kde=True, ax=axes[1, 0],
+                 color='#805ad5')
+    axes[1, 0].set_title('Reported fatalities (log1p scale)')
+    axes[1, 0].set_xlabel('log(1 + fatality count)')
+
+    sns.countplot(
+        data=df_clean.dropna(subset=['fatal_class']),
+        x='fatal_class',
+        order=[0.0, 1.0],
+        ax=axes[1, 1],
+        color='#319795',
+    )
+    axes[1, 1].set_title('Known outcome class balance')
+    axes[1, 1].set_xlabel('Fatal class (0 = non-fatal, 1 = fatal)')
+
+    season_plot = (
+        df_clean.dropna(subset=['fatal_class'])
+        .groupby('season', observed=False)['fatal_class']
+        .mean()
+        .sort_values(ascending=False)
+        .rename('Fatal-event share')
+        .reset_index()
+    )
+    sns.barplot(
+        data=season_plot, x='season', y='Fatal-event share',
+        ax=axes[1, 2], color='#dd6b20',
+    )
+    axes[1, 2].set_title('Fatal-event share by season')
+    axes[1, 2].tick_params(axis='x', rotation=20)
+    axes[1, 2].set_ylim(0, 1)
+    fig.suptitle('Training-partition EDA (held-out test excluded)', fontsize=15)
+    fig.tight_layout()
+    fig.savefig('landslide_eda_distributions.png', dpi=240, bbox_inches='tight')
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(8, 6))
+    sns.heatmap(
+        correlation, annot=True, fmt='.2f', cmap='vlag', center=0,
+        square=True, ax=ax,
+    )
+    ax.set_title('Spearman correlation of numeric classifier inputs')
+    fig.tight_layout()
+    fig.savefig('landslide_eda_correlations.png', dpi=240, bbox_inches='tight')
+    plt.close(fig)
+
+    outlier_features = ['latitude', 'longitude', 'fatality_count']
+    fig, axes = plt.subplots(1, len(outlier_features), figsize=(12, 5))
+    for feature, ax in zip(outlier_features, axes):
+        values = df_clean[feature].dropna()
+        if feature == 'fatality_count':
+            values = np.log1p(values)
+        sns.boxplot(y=values, ax=ax, color='#90cdf4')
+        ax.set_title(
+            'log(1 + fatalities)' if feature == 'fatality_count' else feature.title()
+        )
+        ax.set_xlabel('')
+        ax.set_ylabel(
+            'log(1 + fatalities)' if feature == 'fatality_count' else feature
+        )
+    fig.suptitle('Potential outliers for review (not automatically removed)')
+    fig.tight_layout()
+    fig.savefig('landslide_eda_outliers.png', dpi=240, bbox_inches='tight')
+    plt.close(fig)
+
+    print("✓ Saved EDA figures: landslide_eda_distributions.png, "
+          "landslide_eda_correlations.png, landslide_eda_outliers.png")
+
+
 def perform_temporal_analysis(df_clean, forecast_horizon=12, save_plot=True):
     """Project future monthly catalog counts using historical calendar-month means."""
     print("\n" + "=" * 80)
-    print("3. MONTHLY LANDSLIDE TRENDS & SEASONAL FORECAST")
+    print("4. MONTHLY LANDSLIDE TRENDS & SEASONAL FORECAST")
     print("=" * 80)
 
     if 'event_date_parsed' not in df_clean.columns:
@@ -469,9 +632,15 @@ def perform_temporal_analysis(df_clean, forecast_horizon=12, save_plot=True):
     )
     mae = float(np.mean(np.abs(test.to_numpy() - validation_forecast.to_numpy())))
     rmse = float(np.sqrt(np.mean((test.to_numpy() - validation_forecast.to_numpy()) ** 2)))
+    residuals = test - validation_forecast
+    mean_error = float(residuals.mean())
     print(f"Recorded-event coverage: {monthly_counts.index.min():%Y-%m} to {monthly_counts.index.max():%Y-%m}")
     print(f"Chronological holdout: {test.index.min():%Y-%m} to {test.index.max():%Y-%m}")
-    print(f"Seasonal-month baseline | MAE: {mae:.2f} events/month | RMSE: {rmse:.2f}")
+    print(
+        f"Seasonal-month baseline | MAE: {mae:.2f} events/month | "
+        f"RMSE: {rmse:.2f} | mean error (actual - forecast): "
+        f"{mean_error:.2f}"
+    )
 
     seasonal_means = monthly_counts.groupby(monthly_counts.index.month).mean()
     last_observed_month = monthly_counts.index.max()
@@ -530,10 +699,33 @@ def perform_temporal_analysis(df_clean, forecast_horizon=12, save_plot=True):
         plt.close()
         print("✓ Saved temporal analysis plot to landslide_monthly_forecast.png")
 
+        fig, axes = plt.subplots(2, 1, figsize=(11, 8))
+        axes[0].axhline(0, color='black', linestyle='--', linewidth=1)
+        axes[0].scatter(test.index, residuals, color='#805ad5', s=45)
+        axes[0].set_title('Chronological Holdout Residuals by Month')
+        axes[0].set_ylabel('Actual - forecast (events)')
+        axes[0].grid(True, alpha=0.25)
+        sns.histplot(
+            residuals, bins=min(8, max(3, len(residuals))),
+            kde=len(residuals) > 2, ax=axes[1], color='#805ad5',
+        )
+        axes[1].axvline(0, color='black', linestyle='--', linewidth=1)
+        axes[1].set_title('Holdout Residual Distribution')
+        axes[1].set_xlabel('Actual - forecast (events)')
+        fig.tight_layout()
+        fig.savefig(
+            'landslide_forecast_residuals.png', dpi=240, bbox_inches='tight'
+        )
+        plt.close(fig)
+        print("✓ Saved chronological holdout residuals to "
+              "landslide_forecast_residuals.png")
+
     return {
         'monthly_counts': monthly_counts,
         'validation_mae': mae,
         'validation_rmse': rmse,
+        'validation_mean_error': mean_error,
+        'validation_residuals': residuals,
         'forecast': forecast,
     }
 
@@ -744,9 +936,12 @@ def perform_spatial_clustering(
     return kmeans_final, cluster_labels, cluster_count, silhouette_scores
 
 
-def train_classification_models(X, y, preprocessor, test_size=0.2, random_state=42):
+def train_classification_models(
+    X, y, preprocessor, test_size=0.2, random_state=42, cv_folds=5,
+    split_data=None,
+):
     """
-    Train and evaluate four classifiers for fatal vs non-fatal prediction.
+    Tune four classifiers with cross-validation and evaluate on a held-out test set.
     
     Args:
         X (pd.DataFrame): Feature matrix
@@ -754,67 +949,116 @@ def train_classification_models(X, y, preprocessor, test_size=0.2, random_state=
         preprocessor (ColumnTransformer): Preprocessing pipeline
         test_size (float): Test set size
         random_state (int): Random state
+        cv_folds (int): Maximum number of stratified cross-validation folds
+        split_data (tuple, optional): Precomputed training/test partitions
     
     Returns:
-        dict: Dictionary containing trained models, predictions, and metrics
+        tuple: Test-set results, test features, and test labels
     """
     print("\n" + "=" * 80)
     print("6. SUPERVISED CLASSIFICATION (FATAL VS. NON-FATAL)")
     print("=" * 80)
     
-    # Split data chronologically or via train_test_split (80/20) as specified
-    print(f"Splitting data into train/test sets ({int((1-test_size)*100)}/{int(test_size*100)})...")
-    
-    # Try chronological split if dates available
-    if 'event_date_parsed' in X.index or 'year' in X.columns:
-        # Use random split as specified (80/20) for reproducibility
-        X_train, X_test, y_train, y_test = train_test_split(
+    print(
+        f"Splitting data into train/test sets "
+        f"({int((1-test_size)*100)}/{int(test_size*100)})..."
+    )
+    if split_data is None:
+        split_data = train_test_split(
             X, y, test_size=test_size, random_state=random_state, stratify=y
         )
-    else:
-        X_train, X_test, y_train, y_test = train_test_split(
-            X, y, test_size=test_size, random_state=random_state, stratify=y
-        )
+    X_train, X_test, y_train, y_test = split_data
     
     print(f"  - Training set: {len(X_train)} samples")
     print(f"  - Test set: {len(X_test)} samples")
     print(f"  - Class distribution in train: {y_train.value_counts().to_dict()}")
     
-    # Define classifiers with class_weight='balanced' for class imbalance
-    classifiers = {
-        'Logistic Regression': LogisticRegression(
-            class_weight='balanced', 
-            max_iter=2000, 
-            random_state=random_state,
-            solver='lbfgs'
+    class_counts = y_train.value_counts()
+    n_splits = min(cv_folds, int(class_counts.min()))
+    if cv_folds < 2 or n_splits < 2:
+        raise ValueError(
+            "At least two training examples from each class and cv_folds >= 2 "
+            "are required for stratified cross-validation."
+        )
+    cv = StratifiedKFold(
+        n_splits=n_splits, shuffle=True, random_state=random_state
+    )
+    print(f"  - Hyperparameter search: {n_splits}-fold stratified CV (F1 scoring)")
+
+    max_cv_train_size = len(y_train) - int(np.ceil(len(y_train) / n_splits))
+    neighbor_counts = [
+        count for count in (3, 5, 7, 11) if count <= max_cv_train_size
+    ] or [1]
+    search_spaces = {
+        'Most-Frequent Baseline': (
+            DummyClassifier(strategy='most_frequent'),
+            {},
         ),
-        'Decision Tree': DecisionTreeClassifier(
-            class_weight='balanced', 
-            random_state=random_state,
-            max_depth=10
+        'Logistic Regression': (
+            LogisticRegression(
+                class_weight='balanced',
+                max_iter=2000,
+                random_state=random_state,
+                solver='lbfgs',
+            ),
+            {'classifier__C': [0.01, 0.1, 1.0, 10.0]},
         ),
-        'k-NN': KNeighborsClassifier(n_neighbors=5),
-        'Gaussian Naive Bayes': GaussianNB()
+        'Decision Tree': (
+            DecisionTreeClassifier(
+                class_weight='balanced', random_state=random_state
+            ),
+            {
+                'classifier__max_depth': [None, 5, 10, 20],
+                'classifier__min_samples_leaf': [1, 2, 5],
+            },
+        ),
+        'k-NN': (
+            KNeighborsClassifier(),
+            {
+                'classifier__n_neighbors': neighbor_counts,
+                'classifier__weights': ['uniform', 'distance'],
+            },
+        ),
+        'Gaussian Naive Bayes': (
+            GaussianNB(),
+            {
+                'classifier__var_smoothing': [
+                    1e-11, 1e-9, 1e-7, 1e-5,
+                ],
+            },
+        ),
     }
     
     results = {}
     
-    print("\nTraining classifiers...")
-    for name, clf in classifiers.items():
-        print(f"  - Training {name}...")
+    print("\nTuning classifiers...")
+    for name, (classifier, param_grid) in search_spaces.items():
+        print(f"  - Searching {name}...")
         
-        # Create pipeline with preprocessing and classifier
+        # Keep preprocessing inside the search so each CV fold learns it only
+        # from that fold's training partition.
         pipeline = Pipeline(steps=[
             ('preprocessor', preprocessor),
-            ('classifier', clf)
+            ('classifier', classifier),
         ])
+        search = GridSearchCV(
+            pipeline,
+            param_grid=param_grid,
+            scoring='f1',
+            cv=cv,
+            n_jobs=-1,
+            refit=True,
+        )
+        search.fit(X_train, y_train)
+        best_pipeline = search.best_estimator_
         
-        # Train
-        pipeline.fit(X_train, y_train)
-        
-        # Predict
-        y_pred = pipeline.predict(X_test)
-        y_pred_proba = pipeline.predict_proba(X_test)[:, 1] if hasattr(pipeline, 'predict_proba') else None
+        # The held-out test partition is used only after tuning is complete.
+        y_pred = best_pipeline.predict(X_test)
+        y_pred_proba = (
+            best_pipeline.predict_proba(X_test)[:, 1]
+            if hasattr(best_pipeline, 'predict_proba')
+            else None
+        )
         
         # Calculate metrics (emphasizing minority fatal class)
         accuracy = accuracy_score(y_test, y_pred)
@@ -824,7 +1068,9 @@ def train_classification_models(X, y, preprocessor, test_size=0.2, random_state=
         roc_auc = roc_auc_score(y_test, y_pred_proba) if y_pred_proba is not None else 0.0
         
         results[name] = {
-            'pipeline': pipeline,
+            'pipeline': best_pipeline,
+            'best_params': search.best_params_,
+            'cv_f1': search.best_score_,
             'y_pred': y_pred,
             'y_pred_proba': y_pred_proba,
             'accuracy': accuracy,
@@ -832,10 +1078,15 @@ def train_classification_models(X, y, preprocessor, test_size=0.2, random_state=
             'recall': recall,
             'f1': f1,
             'roc_auc': roc_auc,
-            'confusion_matrix': confusion_matrix(y_test, y_pred)
+            'confusion_matrix': confusion_matrix(y_test, y_pred, labels=[0, 1]),
         }
         
-        print(f"    ✓ Done - F1={f1:.4f}, Recall={recall:.4f}, Precision={precision:.4f}, ROC-AUC={roc_auc:.4f}")
+        print(
+            f"    ✓ Best CV F1={search.best_score_:.4f}; "
+            f"test F1={f1:.4f}, Recall={recall:.4f}, "
+            f"Precision={precision:.4f}, ROC-AUC={roc_auc:.4f}"
+        )
+        print(f"      Best parameters: {search.best_params_}")
     
     return results, X_test, y_test
 
@@ -888,6 +1139,10 @@ def evaluate_and_report(results, y_test, X_test):
     
     print("\n⚠ IMPORTANT: Since missing a fatal landslide is dangerous,")
     print("   we emphasize Recall (Sensitivity) for the fatal class (minority).")
+    print(
+        f"   Final metrics below use an untouched held-out test set "
+        f"({len(X_test)} events); model selection used training-only CV."
+    )
     print()
     
     # Detailed report for each model
@@ -897,6 +1152,8 @@ def evaluate_and_report(results, y_test, X_test):
                                    target_names=['Non-Fatal (0)', 'Fatal (1)'],
                                    zero_division=0))
         print(f"Confusion Matrix:\n{res['confusion_matrix']}")
+        print(f"Best cross-validation F1: {res['cv_f1']:.4f}")
+        print(f"Best hyperparameters: {res['best_params']}")
         print(f"ROC-AUC: {res['roc_auc']:.4f}")
     
     # Summary table (formatted for paper)
@@ -906,7 +1163,11 @@ def evaluate_and_report(results, y_test, X_test):
     
     # Create comparison dataframe
     comparison_data = []
+    error_rows = []
     for name, res in results.items():
+        matrix = res['confusion_matrix']
+        false_positives = int(matrix[0, 1])
+        false_negatives = int(matrix[1, 0])
         comparison_data.append({
             'Model': name,
             'Accuracy': res['accuracy'],
@@ -914,18 +1175,88 @@ def evaluate_and_report(results, y_test, X_test):
             'Recall (Fatal)': res['recall'],
             'F1-Score (Fatal)': res['f1'],
             'ROC-AUC': res['roc_auc'],
+            'Best CV F1': res['cv_f1'],
+            'Best Parameters': str(res['best_params']),
+            'False Positives': false_positives,
+            'False Negatives': false_negatives,
         })
-    
+        print(
+            f"{name} error counts: {false_negatives} false negatives "
+            f"(missed fatal events), {false_positives} false positives."
+        )
+        for position, prediction in enumerate(res['y_pred']):
+            actual = int(y_test.iloc[position])
+            predicted = int(prediction)
+            if actual == predicted:
+                continue
+            row = {
+                'model': name,
+                'test_index': X_test.index[position],
+                'actual_label': actual,
+                'predicted_label': predicted,
+                'error_type': (
+                    'false_negative' if actual == 1 else 'false_positive'
+                ),
+                'predicted_fatal_probability': (
+                    res['y_pred_proba'][position]
+                    if res['y_pred_proba'] is not None
+                    else np.nan
+                ),
+            }
+            row.update(X_test.iloc[position].to_dict())
+            error_rows.append(row)
+
     comparison_df = pd.DataFrame(comparison_data)
     comparison_df.to_csv('classification_metrics.csv', index=False)
-    print(comparison_df.to_string(
-        index=False,
-        formatters={
-            column: '{:.4f}'.format
-            for column in comparison_df.columns
-            if column != 'Model'
-        },
-    ))
+    error_columns = [
+        'model', 'test_index', 'actual_label', 'predicted_label',
+        'error_type', 'predicted_fatal_probability', *X_test.columns,
+    ]
+    pd.DataFrame(error_rows, columns=error_columns).to_csv(
+        'classification_error_analysis.csv', index=False
+    )
+    print("✓ Saved individual held-out misclassifications to "
+          "classification_error_analysis.csv")
+
+    column_count = 3
+    row_count = int(np.ceil(len(results) / column_count))
+    fig, axes = plt.subplots(
+        row_count, column_count, figsize=(5 * column_count, 4 * row_count)
+    )
+    axes = np.asarray(axes).reshape(-1)
+    for ax, (name, res) in zip(axes, results.items()):
+        sns.heatmap(
+            res['confusion_matrix'],
+            annot=True,
+            fmt='d',
+            cmap='Blues',
+            cbar=False,
+            xticklabels=['Non-fatal', 'Fatal'],
+            yticklabels=['Non-fatal', 'Fatal'],
+            ax=ax,
+        )
+        ax.set_title(name)
+        ax.set_xlabel('Predicted label')
+        ax.set_ylabel('Actual label')
+    for ax in axes[len(results):]:
+        ax.remove()
+    fig.suptitle('Held-out Test Confusion Matrices', fontsize=15)
+    fig.tight_layout()
+    fig.savefig(
+        'classification_confusion_matrices.png', dpi=240, bbox_inches='tight'
+    )
+    plt.close(fig)
+
+    formatters = {
+        column: '{:.4f}'.format
+        for column in comparison_df.select_dtypes(include='number').columns
+        if column not in {'False Positives', 'False Negatives'}
+    }
+    formatters.update({
+        'False Positives': '{:.0f}'.format,
+        'False Negatives': '{:.0f}'.format,
+    })
+    print(comparison_df.to_string(index=False, formatters=formatters))
     print("✓ Saved classifier metrics to classification_metrics.csv")
     
     # Find best model by recall (critical for fatal landslides)
@@ -974,7 +1305,15 @@ def main():
             print("\n✗ No data available after preprocessing. Exiting.")
             sys.exit(1)
         
-        # 3–4. Temporal trend forecasting and seasonal country clustering
+        split_data = train_test_split(
+            X_class, y_class, test_size=0.2, random_state=42, stratify=y_class
+        )
+        training_indices = split_data[0].index
+        unlabeled_indices = df_clean.index[df_clean['fatal_class'].isna()]
+        eda_indices = training_indices.union(unlabeled_indices)
+        perform_exploratory_data_analysis(df_clean.loc[eda_indices])
+
+        # 4. Temporal trend forecasting and seasonal country clustering
         perform_temporal_analysis(df_clean)
         perform_seasonal_country_clustering(df_clean)
 
@@ -982,7 +1321,9 @@ def main():
         perform_spatial_clustering(X_cluster, df_clean)
         
         # 6. Supervised Classification
-        results, X_test, y_test = train_classification_models(X_class, y_class, preprocessor)
+        results, X_test, y_test = train_classification_models(
+            X_class, y_class, preprocessor, split_data=split_data
+        )
         
         # Plot ROC curves
         plot_roc_curves(results, y_test)
@@ -1002,10 +1343,16 @@ def main():
         print("=" * 80)
         print("Generated files:")
         print("  - landslide_monthly_forecast.png (Monthly counts and seasonal baseline)")
+        print("  - landslide_forecast_residuals.png (Chronological holdout residuals)")
         print("  - landslide_monthly_forecast.csv (12-month exploratory forecast)")
         print("  - landslide_seasonal_country_clusters.png (Country seasonal profiles)")
         print("  - country_seasonal_clusters.csv (Country seasonal cluster assignments)")
         print("  - classification_metrics.csv (Fatality classifier comparison)")
+        print("  - classification_error_analysis.csv (Held-out classifier errors)")
+        print("  - classification_confusion_matrices.png (Held-out error counts)")
+        print("  - landslide_eda_distributions.png (Feature and outcome distributions)")
+        print("  - landslide_eda_correlations.png (Numeric feature correlations)")
+        print("  - landslide_eda_outliers.png (Potential outlier review plots)")
         print("  - landslide_spatial_clusters.png (Spatial clustering visualization)")
         print("  - roc_curves.png (ROC curves for all models)")
         print("  - processed_landslide_data.csv (Cleaned processed data)")
