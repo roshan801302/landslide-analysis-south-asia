@@ -1,0 +1,4 @@
+Cluster,Event Count,Share (%),Centroid Latitude,Centroid Longitude,Known-Label Count,Fatal Events,Fatal Rate (Known %),Reported Fatalities,Dominant Country,Country Breakdown
+Cluster 1,795,43.08943089430894,26.466305661371067,89.16174902134591,645,277,42.945736434108525,1985,India,India (431); Nepal (300); Bangladesh (45); Bhutan (19)
+Cluster 2,761,41.24661246612466,31.87391322950066,77.02173558471748,624,239,38.30128205128205,9092,India,India (522); Pakistan (118); Nepal (108); Afghanistan (13)
+Cluster 3,289,15.663956639566395,12.596436876771627,76.96647808626298,231,85,36.79653679653679,653,India,India (215); Sri Lanka (74)

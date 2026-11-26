@@ -14,7 +14,7 @@ This script performs:
 6. Supervised Classification - Cross-validation tuning and baseline comparison
 7. Evaluation & Reporting - Held-out metrics, error analysis, and ROC curves
 
-Author: Senior ML Engineer (Research Implementation)
+Author: Roshan Kumar (Department of Computer Science, Ramanujan College, University of Delhi)
 """
 
 import os
@@ -29,7 +29,12 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from matplotlib.colors import BoundaryNorm, ListedColormap
 
-from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
+from sklearn.model_selection import (
+    GridSearchCV,
+    StratifiedGroupKFold,
+    StratifiedKFold,
+    train_test_split,
+)
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
@@ -398,37 +403,41 @@ def clean_and_preprocess(df):
     
     # Build scikit-learn Pipeline for classification (median imputation, scaling, one-hot encoding)
     print("\nBuilding preprocessing pipeline to prevent data leakage...")
-    
-    numeric_features = ['latitude', 'longitude', 'month']
-    categorical_features = ['season', 'landslide_trigger']
-    
-    numeric_transformer = Pipeline(
-        steps=[
-            ('imputer', SimpleImputer(strategy='median')),
-            ('scaler', StandardScaler()),
-        ]
-    )
-    
-    categorical_transformer = Pipeline(
-        steps=[
-            ('imputer', SimpleImputer(strategy='constant', fill_value='unknown')),
-            ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False)),
-        ]
-    )
-    
-    preprocessor = ColumnTransformer(
-        transformers=[
-            ('num', numeric_transformer, numeric_features),
-            ('cat', categorical_transformer, categorical_features),
-        ],
-        remainder='drop'
-    )
-    
+    preprocessor = build_preprocessor(feature_cols)
     print("  ✓ Pipeline components:")
     print("    - Numeric: median imputation → standard scaling")
     print("    - Categorical: constant imputation → one-hot encoding")
     
     return df_clean, X_cluster, X_class, y_class, preprocessor
+
+
+def build_preprocessor(feature_cols):
+    """Build a leakage-free ColumnTransformer for any subset of classifier features."""
+    numeric_candidates = ['latitude', 'longitude', 'month']
+    categorical_candidates = ['season', 'landslide_trigger']
+    numeric_features = [c for c in numeric_candidates if c in feature_cols]
+    categorical_features = [c for c in categorical_candidates if c in feature_cols]
+
+    transformers = []
+    if numeric_features:
+        numeric_transformer = Pipeline(
+            steps=[
+                ('imputer', SimpleImputer(strategy='median')),
+                ('scaler', StandardScaler()),
+            ]
+        )
+        transformers.append(('num', numeric_transformer, numeric_features))
+
+    if categorical_features:
+        categorical_transformer = Pipeline(
+            steps=[
+                ('imputer', SimpleImputer(strategy='constant', fill_value='unknown')),
+                ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False)),
+            ]
+        )
+        transformers.append(('cat', categorical_transformer, categorical_features))
+
+    return ColumnTransformer(transformers=transformers, remainder='drop')
 
 
 def perform_exploratory_data_analysis(df_clean):
@@ -922,78 +931,117 @@ def perform_spatial_clustering(
         print(f"✓ Saved cluster plot to: {plot_path}")
         plt.close(fig)
     
-    # Cluster statistics
+    # Cluster statistics & profile export
     print("\nCluster Statistics (K-means):")
+    cluster_profile_rows = []
     for i in range(cluster_count):
         cluster_mask = cluster_labels == i
-        n_points = cluster_mask.sum()
-        mean_lat = X_cluster[cluster_mask]['latitude'].mean()
-        mean_lon = X_cluster[cluster_mask]['longitude'].mean()
-        fatalities = df_clean[cluster_mask]['fatality_count'].sum()
-        fatal_events = df_clean[cluster_mask]['fatal_class'].sum()
-        print(f"  Cluster {i}: {n_points} events | Center: ({mean_lat:.2f}, {mean_lon:.2f}) | Total fatalities: {fatalities} | Fatal events: {fatal_events}")
+        cluster_df = df_clean.loc[cluster_mask]
+        n_points = int(cluster_mask.sum())
+        mean_lat = float(X_cluster.loc[cluster_mask, 'latitude'].mean())
+        mean_lon = float(X_cluster.loc[cluster_mask, 'longitude'].mean())
+        known_mask = cluster_df['fatal_class'].notna()
+        known_count = int(known_mask.sum())
+        fatal_events = int(cluster_df.loc[known_mask, 'fatal_class'].sum())
+        fatality_rate = (fatal_events / known_count) if known_count > 0 else np.nan
+        fatalities = float(cluster_df['fatality_count'].sum())
+
+        if 'country_name' in cluster_df.columns:
+            country_counts = cluster_df['country_name'].value_counts()
+            countries_summary = "; ".join(
+                f"{country} ({int(cnt)})" for country, cnt in country_counts.items()
+            )
+            top_country = str(country_counts.index[0]) if not country_counts.empty else "N/A"
+        else:
+            countries_summary = "N/A"
+            top_country = "N/A"
+
+        cluster_profile_rows.append({
+            'Cluster': f'Cluster {i + 1}',
+            'Event Count': n_points,
+            'Share (%)': 100.0 * n_points / len(df_clean),
+            'Centroid Latitude': mean_lat,
+            'Centroid Longitude': mean_lon,
+            'Known-Label Count': known_count,
+            'Fatal Events': fatal_events,
+            'Fatal Rate (Known %)': 100.0 * fatality_rate if pd.notna(fatality_rate) else np.nan,
+            'Reported Fatalities': int(fatalities),
+            'Dominant Country': top_country,
+            'Country Breakdown': countries_summary,
+        })
+        print(
+            f"  Cluster {i + 1}: {n_points} events ({100.0 * n_points / len(df_clean):.1f}%) | "
+            f"Center: ({mean_lat:.2f}, {mean_lon:.2f}) | "
+            f"Known fatal: {fatal_events}/{known_count} ({100.0 * fatality_rate:.1f}%) | "
+            f"Total fatalities: {int(fatalities)} | Countries: {countries_summary}"
+        )
+
+    cluster_profiles_df = pd.DataFrame(cluster_profile_rows)
+    cluster_profiles_df.to_csv('spatial_cluster_profiles.csv', index=False)
+    print("✓ Saved cluster profile summary to: spatial_cluster_profiles.csv")
     
     return kmeans_final, cluster_labels, cluster_count, silhouette_scores
 
 
-def train_classification_models(
-    X, y, preprocessor, test_size=0.2, random_state=42, cv_folds=5,
-    split_data=None,
-):
-    """
-    Tune four classifiers with cross-validation and evaluate on a held-out test set.
-    
-    Args:
-        X (pd.DataFrame): Feature matrix
-        y (pd.Series): Target variable
-        preprocessor (ColumnTransformer): Preprocessing pipeline
-        test_size (float): Test set size
-        random_state (int): Random state
-        cv_folds (int): Maximum number of stratified cross-validation folds
-        split_data (tuple, optional): Precomputed training/test partitions
-    
-    Returns:
-        tuple: Test-set results, test features, and test labels
-    """
-    print("\n" + "=" * 80)
-    print("6. SUPERVISED CLASSIFICATION (FATAL VS. NON-FATAL)")
-    print("=" * 80)
-    
-    print(
-        f"Splitting data into train/test sets "
-        f"({int((1-test_size)*100)}/{int(test_size*100)})..."
+def bootstrap_metric_ci(y_true, y_pred, y_pred_proba=None, n_bootstrap=1000, random_state=42):
+    """Compute percentile 95% bootstrap confidence intervals for fatal F1 and ROC-AUC."""
+    y_true_arr = np.asarray(y_true)
+    y_pred_arr = np.asarray(y_pred)
+    proba_arr = np.asarray(y_pred_proba) if y_pred_proba is not None else None
+    n = len(y_true_arr)
+    rng = np.random.RandomState(random_state)
+
+    f1_samples = []
+    auc_samples = []
+    for _ in range(n_bootstrap):
+        idx = rng.randint(0, n, size=n)
+        yt = y_true_arr[idx]
+        yp = y_pred_arr[idx]
+        if len(np.unique(yt)) < 2:
+            continue
+        f1_samples.append(f1_score(yt, yp, average='binary', zero_division=0))
+        if proba_arr is not None:
+            auc_samples.append(roc_auc_score(yt, proba_arr[idx]))
+
+    f1_low, f1_high = (
+        (float(np.percentile(f1_samples, 2.5)), float(np.percentile(f1_samples, 97.5)))
+        if f1_samples
+        else (np.nan, np.nan)
     )
-    if split_data is None:
-        split_data = train_test_split(
-            X, y, test_size=test_size, random_state=random_state, stratify=y
-        )
-    X_train, X_test, y_train, y_test = split_data
-    
-    print(f"  - Training set: {len(X_train)} samples")
-    print(f"  - Test set: {len(X_test)} samples")
-    print(f"  - Class distribution in train: {y_train.value_counts().to_dict()}")
-    
-    class_counts = y_train.value_counts()
+    auc_low, auc_high = (
+        (float(np.percentile(auc_samples, 2.5)), float(np.percentile(auc_samples, 97.5)))
+        if auc_samples
+        else (np.nan, np.nan)
+    )
+    return f1_low, f1_high, auc_low, auc_high
+
+
+def build_search_spaces(y_train, random_state=42, cv_folds=5, include_baselines=True):
+    """Return consistent model pipelines and hyperparameter grids."""
+    class_counts = pd.Series(y_train).value_counts()
     n_splits = min(cv_folds, int(class_counts.min()))
     if cv_folds < 2 or n_splits < 2:
         raise ValueError(
             "At least two training examples from each class and cv_folds >= 2 "
             "are required for stratified cross-validation."
         )
-    cv = StratifiedKFold(
-        n_splits=n_splits, shuffle=True, random_state=random_state
-    )
-    print(f"  - Hyperparameter search: {n_splits}-fold stratified CV (F1 scoring)")
-
     max_cv_train_size = len(y_train) - int(np.ceil(len(y_train) / n_splits))
     neighbor_counts = [
         count for count in (3, 5, 7, 11) if count <= max_cv_train_size
     ] or [1]
-    search_spaces = {
-        'Most-Frequent Baseline': (
+
+    spaces = {}
+    if include_baselines:
+        spaces['Most-Frequent Baseline'] = (
             DummyClassifier(strategy='most_frequent'),
             {},
-        ),
+        )
+        spaces['Stratified Prior Baseline'] = (
+            DummyClassifier(strategy='stratified', random_state=random_state),
+            {},
+        )
+
+    spaces.update({
         'Logistic Regression': (
             LogisticRegression(
                 class_weight='balanced',
@@ -1022,21 +1070,85 @@ def train_classification_models(
         'Gaussian Naive Bayes': (
             GaussianNB(),
             {
-                'classifier__var_smoothing': [
-                    1e-11, 1e-9, 1e-7, 1e-5,
-                ],
+                'classifier__var_smoothing': [1e-11, 1e-9, 1e-7, 1e-5],
             },
         ),
+    })
+    return spaces, n_splits
+
+
+def summarize_predictions(y_true, y_pred, y_pred_proba=None, n_bootstrap=1000, random_state=42):
+    """Compute held-out binary classification metrics and 95% bootstrap CIs."""
+    accuracy = float(accuracy_score(y_true, y_pred))
+    precision = float(precision_score(y_true, y_pred, average='binary', zero_division=0))
+    recall = float(recall_score(y_true, y_pred, average='binary', zero_division=0))
+    f1 = float(f1_score(y_true, y_pred, average='binary', zero_division=0))
+    roc_auc = (
+        float(roc_auc_score(y_true, y_pred_proba))
+        if y_pred_proba is not None and len(np.unique(y_true)) > 1
+        else np.nan
+    )
+    cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
+    f1_low, f1_high, auc_low, auc_high = bootstrap_metric_ci(
+        y_true, y_pred, y_pred_proba, n_bootstrap=n_bootstrap, random_state=random_state
+    )
+    return {
+        'accuracy': accuracy,
+        'precision': precision,
+        'recall': recall,
+        'f1': f1,
+        'roc_auc': roc_auc,
+        'f1_ci_low': f1_low,
+        'f1_ci_high': f1_high,
+        'auc_ci_low': auc_low,
+        'auc_ci_high': auc_high,
+        'confusion_matrix': cm,
+        'fp': int(cm[0, 1]),
+        'fn': int(cm[1, 0]),
     }
-    
+
+
+def train_classification_models(
+    X, y, preprocessor, test_size=0.2, random_state=42, cv_folds=5,
+    split_data=None, include_baselines=True, verbose=True,
+):
+    """
+    Tune classifiers with stratified cross-validation and evaluate on a held-out test set.
+    """
+    if verbose:
+        print("\n" + "=" * 80)
+        print("6. SUPERVISED CLASSIFICATION (FATAL VS. NON-FATAL)")
+        print("=" * 80)
+        print(
+            f"Splitting data into train/test sets "
+            f"({int((1-test_size)*100)}/{int(test_size*100)})..."
+        )
+    if split_data is None:
+        split_data = train_test_split(
+            X, y, test_size=test_size, random_state=random_state, stratify=y
+        )
+    X_train, X_test, y_train, y_test = split_data
+
+    search_spaces, n_splits = build_search_spaces(
+        y_train,
+        random_state=random_state,
+        cv_folds=cv_folds,
+        include_baselines=include_baselines,
+    )
+    cv = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_state)
+
+    if verbose:
+        print(f"  - Training set: {len(X_train)} samples")
+        print(f"  - Test set: {len(X_test)} samples")
+        print(f"  - Class distribution in train: {y_train.value_counts().to_dict()}")
+        print(f"  - Hyperparameter search: {n_splits}-fold stratified CV (F1 scoring)")
+
     results = {}
-    
-    print("\nTuning classifiers...")
+    if verbose:
+        print("\nTuning classifiers...")
     for name, (classifier, param_grid) in search_spaces.items():
-        print(f"  - Searching {name}...")
-        
-        # Keep preprocessing inside the search so each CV fold learns it only
-        # from that fold's training partition.
+        if verbose:
+            print(f"  - Searching {name}...")
         pipeline = Pipeline(steps=[
             ('preprocessor', preprocessor),
             ('classifier', classifier),
@@ -1051,43 +1163,38 @@ def train_classification_models(
         )
         search.fit(X_train, y_train)
         best_pipeline = search.best_estimator_
-        
-        # The held-out test partition is used only after tuning is complete.
+        cv_f1_mean = float(search.best_score_)
+        cv_f1_std = float(search.cv_results_['std_test_score'][search.best_index_])
+
         y_pred = best_pipeline.predict(X_test)
         y_pred_proba = (
             best_pipeline.predict_proba(X_test)[:, 1]
             if hasattr(best_pipeline, 'predict_proba')
             else None
         )
-        
-        # Calculate metrics (emphasizing minority fatal class)
-        accuracy = accuracy_score(y_test, y_pred)
-        precision = precision_score(y_test, y_pred, average='binary', zero_division=0)
-        recall = recall_score(y_test, y_pred, average='binary', zero_division=0)
-        f1 = f1_score(y_test, y_pred, average='binary', zero_division=0)
-        roc_auc = roc_auc_score(y_test, y_pred_proba) if y_pred_proba is not None else 0.0
-        
+        summary = summarize_predictions(
+            y_test, y_pred, y_pred_proba, n_bootstrap=1000, random_state=random_state
+        )
+
         results[name] = {
             'pipeline': best_pipeline,
             'best_params': search.best_params_,
-            'cv_f1': search.best_score_,
+            'cv_f1': cv_f1_mean,
+            'cv_f1_std': cv_f1_std,
             'y_pred': y_pred,
             'y_pred_proba': y_pred_proba,
-            'accuracy': accuracy,
-            'precision': precision,
-            'recall': recall,
-            'f1': f1,
-            'roc_auc': roc_auc,
-            'confusion_matrix': confusion_matrix(y_test, y_pred, labels=[0, 1]),
+            **summary,
         }
-        
-        print(
-            f"    ✓ Best CV F1={search.best_score_:.4f}; "
-            f"test F1={f1:.4f}, Recall={recall:.4f}, "
-            f"Precision={precision:.4f}, ROC-AUC={roc_auc:.4f}"
-        )
-        print(f"      Best parameters: {search.best_params_}")
-    
+
+        if verbose:
+            print(
+                f"    ✓ CV F1={cv_f1_mean:.4f} ± {cv_f1_std:.4f}; "
+                f"test F1={summary['f1']:.4f} [{summary['f1_ci_low']:.3f}, {summary['f1_ci_high']:.3f}], "
+                f"Recall={summary['recall']:.4f}, Precision={summary['precision']:.4f}, "
+                f"ROC-AUC={summary['roc_auc']:.4f} [{summary['auc_ci_low']:.3f}, {summary['auc_ci_high']:.3f}]"
+            )
+            print(f"      Best parameters: {search.best_params_}")
+
     return results, X_test, y_test
 
 
@@ -1124,14 +1231,9 @@ def plot_roc_curves(results, y_test, save_plot=True):
     plt.close()
 
 
-def evaluate_and_report(results, y_test, X_test):
+def evaluate_and_report(results, y_test, X_test, df_clean=None):
     """
     Print comprehensive evaluation metrics and summary table.
-    
-    Args:
-        results (dict): Classification results
-        y_test (pd.Series): True labels
-        X_test (pd.DataFrame): Test features
     """
     print("\n" + "=" * 80)
     print("7. EVALUATION & REPORTING")
@@ -1145,37 +1247,42 @@ def evaluate_and_report(results, y_test, X_test):
     )
     print()
     
-    # Detailed report for each model
     for name, res in results.items():
         print(f"\n--- {name} ---")
         print(classification_report(y_test, res['y_pred'], 
                                    target_names=['Non-Fatal (0)', 'Fatal (1)'],
                                    zero_division=0))
         print(f"Confusion Matrix:\n{res['confusion_matrix']}")
-        print(f"Best cross-validation F1: {res['cv_f1']:.4f}")
+        print(f"Best cross-validation F1: {res['cv_f1']:.4f} ± {res['cv_f1_std']:.4f}")
         print(f"Best hyperparameters: {res['best_params']}")
-        print(f"ROC-AUC: {res['roc_auc']:.4f}")
+        print(
+            f"Held-out F1: {res['f1']:.4f} (95% CI [{res['f1_ci_low']:.4f}, {res['f1_ci_high']:.4f}]) | "
+            f"ROC-AUC: {res['roc_auc']:.4f} (95% CI [{res['auc_ci_low']:.4f}, {res['auc_ci_high']:.4f}])"
+        )
     
-    # Summary table (formatted for paper)
     print("\n" + "=" * 80)
     print("SUMMARY TABLE - Model Comparison (Copy to Research Paper)")
     print("=" * 80)
     
-    # Create comparison dataframe
     comparison_data = []
     error_rows = []
+    has_country = df_clean is not None and 'country_name' in df_clean.columns
     for name, res in results.items():
-        matrix = res['confusion_matrix']
-        false_positives = int(matrix[0, 1])
-        false_negatives = int(matrix[1, 0])
+        false_positives = res['fp']
+        false_negatives = res['fn']
         comparison_data.append({
             'Model': name,
             'Accuracy': res['accuracy'],
             'Precision (Fatal)': res['precision'],
             'Recall (Fatal)': res['recall'],
             'F1-Score (Fatal)': res['f1'],
+            'F1 CI Lower': res['f1_ci_low'],
+            'F1 CI Upper': res['f1_ci_high'],
             'ROC-AUC': res['roc_auc'],
-            'Best CV F1': res['cv_f1'],
+            'ROC-AUC CI Lower': res['auc_ci_low'],
+            'ROC-AUC CI Upper': res['auc_ci_high'],
+            'Best CV F1 Mean': res['cv_f1'],
+            'Best CV F1 SD': res['cv_f1_std'],
             'Best Parameters': str(res['best_params']),
             'False Positives': false_positives,
             'False Negatives': false_negatives,
@@ -1189,9 +1296,11 @@ def evaluate_and_report(results, y_test, X_test):
             predicted = int(prediction)
             if actual == predicted:
                 continue
+            idx = X_test.index[position]
             row = {
                 'model': name,
-                'test_index': X_test.index[position],
+                'test_index': idx,
+                'country_name': str(df_clean.loc[idx, 'country_name']) if has_country else 'N/A',
                 'actual_label': actual,
                 'predicted_label': predicted,
                 'error_type': (
@@ -1209,7 +1318,7 @@ def evaluate_and_report(results, y_test, X_test):
     comparison_df = pd.DataFrame(comparison_data)
     comparison_df.to_csv('classification_metrics.csv', index=False)
     error_columns = [
-        'model', 'test_index', 'actual_label', 'predicted_label',
+        'model', 'test_index', 'country_name', 'actual_label', 'predicted_label',
         'error_type', 'predicted_fatal_probability', *X_test.columns,
     ]
     pd.DataFrame(error_rows, columns=error_columns).to_csv(
@@ -1258,8 +1367,10 @@ def evaluate_and_report(results, y_test, X_test):
     })
     print(comparison_df.to_string(index=False, formatters=formatters))
     print("✓ Saved classifier metrics to classification_metrics.csv")
-    
-    # Find best model by recall (critical for fatal landslides)
+
+    if has_country:
+        run_per_country_analysis(results, y_test, df_clean.loc[X_test.index, 'country_name'])
+
     best_recall_idx = np.argmax([r['recall'] for r in results.values()])
     best_recall_name = list(results.keys())[best_recall_idx]
     best_recall_val = list(results.values())[best_recall_idx]['recall']
@@ -1273,32 +1384,263 @@ def evaluate_and_report(results, y_test, X_test):
     print("=" * 80)
     print(f"• Best model by Recall (critical for safety): {best_recall_name} (Recall={best_recall_val:.4f})")
     print(f"• Best model by F1-Score: {best_f1_name} (F1={best_f1_val:.4f})")
-    print(f"• Project Alignment: SDG 11 (Sustainable Cities & Communities), SDG 15 (Life on Land)")
+    print(f"• Project Alignment: SDG 11 (Target 11.5), SDG 15 (Life on Land)")
     print("=" * 80)
+
+
+def run_per_country_analysis(results, y_test, test_countries):
+    """Compute held-out classification metrics stratified by country."""
+    print("\n" + "=" * 80)
+    print("7b. PER-COUNTRY HELD-OUT SUBGROUP PERFORMANCE")
+    print("=" * 80)
+    rows = []
+    country_order = (
+        test_countries.value_counts().index.tolist()
+    )
+    for country in country_order:
+        mask = (test_countries == country).to_numpy()
+        y_sub = y_test.iloc[mask]
+        n_events = int(mask.sum())
+        n_fatal = int(y_sub.sum())
+        fatal_share = 100.0 * n_fatal / n_events if n_events > 0 else np.nan
+        for model_name, res in results.items():
+            yp = res['y_pred'][mask]
+            yprob = res['y_pred_proba'][mask] if res['y_pred_proba'] is not None else None
+            cm = confusion_matrix(y_sub, yp, labels=[0, 1])
+            rows.append({
+                'Country': country,
+                'Test Events': n_events,
+                'Fatal Events': n_fatal,
+                'Fatal Share (%)': fatal_share,
+                'Model': model_name,
+                'Accuracy': float(accuracy_score(y_sub, yp)),
+                'Precision (Fatal)': float(precision_score(y_sub, yp, zero_division=0)),
+                'Recall (Fatal)': float(recall_score(y_sub, yp, zero_division=0)),
+                'F1-Score (Fatal)': float(f1_score(y_sub, yp, zero_division=0)),
+                'ROC-AUC': (
+                    float(roc_auc_score(y_sub, yprob))
+                    if yprob is not None and len(np.unique(y_sub)) > 1
+                    else np.nan
+                ),
+                'False Positives': int(cm[0, 1]),
+                'False Negatives': int(cm[1, 0]),
+            })
+    per_country_df = pd.DataFrame(rows)
+    per_country_df.to_csv('per_country_performance.csv', index=False)
+    print(
+        per_country_df[per_country_df['Model'].isin([
+            'Most-Frequent Baseline', 'Logistic Regression', 'Decision Tree', 'k-NN'
+        ])].to_string(index=False, float_format='{:.4f}'.format)
+    )
+    print("✓ Saved per-country subgroup metrics to per_country_performance.csv")
+    return per_country_df
+
+
+def _run_grouped_cv_protocol(X, y, groups, protocol_label, random_state=42, cv_folds=5):
+    """Evaluate models via outer grouped CV with inner training-only stratified CV tuning."""
+    unique_groups = pd.Series(groups).nunique()
+    n_outer = min(cv_folds, unique_groups)
+    outer_cv = StratifiedGroupKFold(n_splits=n_outer)
+    search_spaces, _ = build_search_spaces(y, random_state=random_state, cv_folds=cv_folds)
+    preprocessor = build_preprocessor(list(X.columns))
+
+    oof_preds = {name: np.zeros(len(y), dtype=int) for name in search_spaces}
+    oof_probas = {name: np.full(len(y), np.nan, dtype=float) for name in search_spaces}
+    fold_f1s = {name: [] for name in search_spaces}
+
+    for train_idx, test_idx in outer_cv.split(X, y, groups=groups):
+        X_tr, X_te = X.iloc[train_idx], X.iloc[test_idx]
+        y_tr, y_te = y.iloc[train_idx], y.iloc[test_idx]
+        fold_spaces, n_inner = build_search_spaces(
+            y_tr, random_state=random_state, cv_folds=cv_folds
+        )
+        inner_cv = StratifiedKFold(n_splits=n_inner, shuffle=True, random_state=random_state)
+        for name, (clf, grid) in fold_spaces.items():
+            pipe = Pipeline([('preprocessor', preprocessor), ('classifier', clf)])
+            search = GridSearchCV(pipe, param_grid=grid, scoring='f1', cv=inner_cv, n_jobs=-1, refit=True)
+            search.fit(X_tr, y_tr)
+            preds = search.best_estimator_.predict(X_te)
+            oof_preds[name][test_idx] = preds
+            if hasattr(search.best_estimator_, 'predict_proba'):
+                oof_probas[name][test_idx] = search.best_estimator_.predict_proba(X_te)[:, 1]
+            fold_f1s[name].append(float(f1_score(y_te, preds, zero_division=0)))
+
+    rows = []
+    for name in search_spaces:
+        proba = None if np.all(np.isnan(oof_probas[name])) else oof_probas[name]
+        summary = summarize_predictions(y, oof_preds[name], proba, n_bootstrap=1000, random_state=random_state)
+        rows.append({
+            'Protocol': protocol_label,
+            'Model': name,
+            'Train Events': int(len(y) * (n_outer - 1) / n_outer),
+            'Test Events': int(len(y)),
+            'Accuracy': summary['accuracy'],
+            'Precision (Fatal)': summary['precision'],
+            'Recall (Fatal)': summary['recall'],
+            'F1-Score (Fatal)': summary['f1'],
+            'F1 CI Lower': summary['f1_ci_low'],
+            'F1 CI Upper': summary['f1_ci_high'],
+            'ROC-AUC': summary['roc_auc'],
+            'ROC-AUC CI Lower': summary['auc_ci_low'],
+            'ROC-AUC CI Upper': summary['auc_ci_high'],
+            'CV/Fold F1 Mean': float(np.mean(fold_f1s[name])),
+            'CV/Fold F1 SD': float(np.std(fold_f1s[name], ddof=0)),
+            'False Positives': summary['fp'],
+            'False Negatives': summary['fn'],
+        })
+    return rows
+
+
+def run_validation_protocols(df_clean, X_class, y_class, random_state=42, cv_folds=5, primary_results=None, n_train_primary=1200, n_test_primary=300):
+    """Compare Random Stratified, Temporal, Country-Grouped, and Cluster-Grouped validation."""
+    print("\n" + "=" * 80)
+    print("8. SPATIO-TEMPORAL VALIDATION PROTOCOLS")
+    print("=" * 80)
+    rows = []
+
+    if primary_results is not None:
+        for name, res in primary_results.items():
+            rows.append({
+                'Protocol': 'Random Stratified 80/20',
+                'Model': name,
+                'Train Events': n_train_primary,
+                'Test Events': n_test_primary,
+                'Accuracy': res['accuracy'],
+                'Precision (Fatal)': res['precision'],
+                'Recall (Fatal)': res['recall'],
+                'F1-Score (Fatal)': res['f1'],
+                'F1 CI Lower': res['f1_ci_low'],
+                'F1 CI Upper': res['f1_ci_high'],
+                'ROC-AUC': res['roc_auc'],
+                'ROC-AUC CI Lower': res['auc_ci_low'],
+                'ROC-AUC CI Upper': res['auc_ci_high'],
+                'CV/Fold F1 Mean': res['cv_f1'],
+                'CV/Fold F1 SD': res['cv_f1_std'],
+                'False Positives': res['fp'],
+                'False Negatives': res['fn'],
+            })
+
+    labeled_df = df_clean.loc[X_class.index]
+    # Time-ordered split: Train <= 2014, Test >= 2015
+    if 'year' in labeled_df.columns and (labeled_df['year'] >= 2015).any() and (labeled_df['year'] <= 2014).any():
+        train_mask = labeled_df['year'] <= 2014
+        test_mask = labeled_df['year'] >= 2015
+        temp_split = (
+            X_class.loc[train_mask],
+            X_class.loc[test_mask],
+            y_class.loc[train_mask],
+            y_class.loc[test_mask],
+        )
+        print(f"Running Temporal Split (Train <= 2014: n={train_mask.sum()}, Test 2015-2016: n={test_mask.sum()})...")
+        temp_results, _, _ = train_classification_models(
+            X_class, y_class, build_preprocessor(list(X_class.columns)),
+            random_state=random_state, cv_folds=cv_folds, split_data=temp_split, verbose=False,
+        )
+        for name, res in temp_results.items():
+            rows.append({
+                'Protocol': 'Temporal Split (<=2014 / >=2015)',
+                'Model': name,
+                'Train Events': int(train_mask.sum()),
+                'Test Events': int(test_mask.sum()),
+                'Accuracy': res['accuracy'],
+                'Precision (Fatal)': res['precision'],
+                'Recall (Fatal)': res['recall'],
+                'F1-Score (Fatal)': res['f1'],
+                'F1 CI Lower': res['f1_ci_low'],
+                'F1 CI Upper': res['f1_ci_high'],
+                'ROC-AUC': res['roc_auc'],
+                'ROC-AUC CI Lower': res['auc_ci_low'],
+                'ROC-AUC CI Upper': res['auc_ci_high'],
+                'CV/Fold F1 Mean': res['cv_f1'],
+                'CV/Fold F1 SD': res['cv_f1_std'],
+                'False Positives': res['fp'],
+                'False Negatives': res['fn'],
+            })
+
+    # Country-grouped 5-fold CV
+    if 'country_name' in labeled_df.columns and labeled_df['country_name'].nunique() >= 3:
+        print("Running Country-Grouped StratifiedGroupKFold CV...")
+        rows.extend(
+            _run_grouped_cv_protocol(
+                X_class, y_class, labeled_df['country_name'],
+                'Country-Grouped 5-Fold CV', random_state=random_state, cv_folds=5,
+            )
+        )
+
+    # Spatial-cluster-grouped 3-fold CV
+    if 'cluster_kmeans' in labeled_df.columns and labeled_df['cluster_kmeans'].nunique() >= 2:
+        n_clusters = int(labeled_df['cluster_kmeans'].nunique())
+        print(f"Running Spatial-Cluster-Grouped {n_clusters}-Fold CV...")
+        rows.extend(
+            _run_grouped_cv_protocol(
+                X_class, y_class, labeled_df['cluster_kmeans'],
+                f'Spatial-Cluster {n_clusters}-Fold CV', random_state=random_state, cv_folds=n_clusters,
+            )
+        )
+
+    protocols_df = pd.DataFrame(rows)
+    protocols_df.to_csv('validation_protocols.csv', index=False)
+    print(protocols_df[['Protocol', 'Model', 'Accuracy', 'Recall (Fatal)', 'F1-Score (Fatal)', 'ROC-AUC']].to_string(
+        index=False, float_format='{:.4f}'.format
+    ))
+    print("✓ Saved spatio-temporal validation comparison to validation_protocols.csv")
+    return protocols_df
+
+
+def run_feature_ablation(X_class, y_class, split_data, random_state=42, cv_folds=5):
+    """Compare classifier performance across Spatial-only, Temporal+Trigger, and Full features."""
+    print("\n" + "=" * 80)
+    print("9. FEATURE ABLATION STUDY (PRIMARY STRATIFIED SPLIT)")
+    print("=" * 80)
+    X_train, X_test, y_train, y_test = split_data
+    subsets = {
+        'Spatial Only (lat, lon)': ['latitude', 'longitude'],
+        'Temporal + Trigger (month, season, trigger)': ['month', 'season', 'landslide_trigger'],
+        'Full Features (all 5 inputs)': ['latitude', 'longitude', 'month', 'season', 'landslide_trigger'],
+    }
+    ablation_rows = []
+    for subset_name, cols in subsets.items():
+        cols_present = [c for c in cols if c in X_class.columns]
+        sub_split = (X_train[cols_present], X_test[cols_present], y_train, y_test)
+        preproc = build_preprocessor(cols_present)
+        res_dict, _, _ = train_classification_models(
+            X_class[cols_present], y_class, preproc,
+            random_state=random_state, cv_folds=cv_folds,
+            split_data=sub_split, include_baselines=False, verbose=False,
+        )
+        for model_name, res in res_dict.items():
+            ablation_rows.append({
+                'Feature Set': subset_name,
+                'Model': model_name,
+                'CV F1 Mean': res['cv_f1'],
+                'CV F1 SD': res['cv_f1_std'],
+                'Test Accuracy': res['accuracy'],
+                'Test Recall (Fatal)': res['recall'],
+                'Test F1 (Fatal)': res['f1'],
+                'Test ROC-AUC': res['roc_auc'],
+            })
+    ablation_df = pd.DataFrame(ablation_rows)
+    ablation_df.to_csv('feature_ablation.csv', index=False)
+    print(ablation_df.to_string(index=False, float_format='{:.4f}'.format))
+    print("✓ Saved feature ablation table to feature_ablation.csv")
+    return ablation_df
 
 
 def main():
     """Main execution function for the complete pipeline."""
     start_time = datetime.now()
     
-    # Print banner
     print("=" * 80)
     print("LANDSLIDE-EVENT ANALYSIS, SPATIAL CLUSTERING & FATALITY CLASSIFICATION")
     print("South Asia - illustrative fatality classification and coordinate clustering")
     print(f"Execution started: {start_time}")
     print("=" * 80)
     
-    # Install instructions
     install_instructions()
     
     try:
-        # 1. Data Acquisition & Loading
         df_raw = load_landslide_data()
-        
-        # Filter for South Asia
         df_sa = filter_south_asia(df_raw)
-        
-        # 2. Data Cleaning & Preprocessing
         df_clean, X_cluster, X_class, y_class, preprocessor = clean_and_preprocess(df_sa)
         
         if len(df_clean) == 0:
@@ -1313,30 +1655,26 @@ def main():
         eda_indices = training_indices.union(unlabeled_indices)
         perform_exploratory_data_analysis(df_clean.loc[eda_indices])
 
-        # 4. Temporal trend forecasting and seasonal country clustering
         perform_temporal_analysis(df_clean)
         perform_seasonal_country_clustering(df_clean)
-
-        # 5. Unsupervised Spatial Clustering
         perform_spatial_clustering(X_cluster, df_clean)
         
-        # 6. Supervised Classification
         results, X_test, y_test = train_classification_models(
             X_class, y_class, preprocessor, split_data=split_data
         )
-        
-        # Plot ROC curves
         plot_roc_curves(results, y_test)
+        evaluate_and_report(results, y_test, X_test, df_clean=df_clean)
+
+        run_validation_protocols(
+            df_clean, X_class, y_class, random_state=42, cv_folds=5,
+            primary_results=results, n_train_primary=len(split_data[0]), n_test_primary=len(split_data[1]),
+        )
+        run_feature_ablation(X_class, y_class, split_data=split_data, random_state=42, cv_folds=5)
         
-        # 7. Evaluation & Reporting
-        evaluate_and_report(results, y_test, X_test)
-        
-        # Save processed data
         output_path = 'processed_landslide_data.csv'
         df_clean.to_csv(output_path, index=False)
         print(f"\n✓ Saved processed data to: {output_path}")
         
-        # Execution summary
         end_time = datetime.now()
         duration = end_time - start_time
         print(f"\n✓ Analysis completed successfully in {duration}")
@@ -1347,8 +1685,12 @@ def main():
         print("  - landslide_monthly_forecast.csv (12-month exploratory forecast)")
         print("  - landslide_seasonal_country_clusters.png (Country seasonal profiles)")
         print("  - country_seasonal_clusters.csv (Country seasonal cluster assignments)")
-        print("  - classification_metrics.csv (Fatality classifier comparison)")
+        print("  - spatial_cluster_profiles.csv (Cluster counts, countries, and fatality rates)")
+        print("  - classification_metrics.csv (Fatality classifier comparison with CV mean±sd & 95% CIs)")
         print("  - classification_error_analysis.csv (Held-out classifier errors)")
+        print("  - per_country_performance.csv (Held-out classifier metrics by country)")
+        print("  - validation_protocols.csv (Random, temporal, country-grouped, and spatial-cluster validation)")
+        print("  - feature_ablation.csv (Spatial vs. temporal+trigger vs. full feature ablation)")
         print("  - classification_confusion_matrices.png (Held-out error counts)")
         print("  - landslide_eda_distributions.png (Feature and outcome distributions)")
         print("  - landslide_eda_correlations.png (Numeric feature correlations)")
