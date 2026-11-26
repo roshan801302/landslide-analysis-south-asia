@@ -15,7 +15,7 @@
 
 **A narrative survey of machine-learning approaches to landslide studies, paired with a reproducible experiment in event classification and coordinate clustering.**
 
-[Survey article](LANDSLIDE_ML_SURVEY.md) · [Experiment](#-illustrative-experiment) · [Workflow](#-analysis-workflow) · [Reproduce](#-reproduce-the-analysis) · [More docs](#-more-documentation)
+[Survey article](LANDSLIDE_ML_SURVEY.md) · [PDF report](Landslide_ML_Survey_Report.pdf) · [Experiment](#-illustrative-experiment) · [Workflow](#-analysis-workflow) · [Reproduce](#-reproduce-the-analysis) · [More docs](#-more-documentation)
 
 </div>
 
@@ -131,14 +131,14 @@ The clusters are **descriptive groupings of recorded coordinates**, not validate
 
 ### 8. Fatality classification
 
-The script reserves a stratified 20% test set before any model selection. On the remaining 80%, it uses five-fold stratified cross-validation and grid search to tune each pipeline by mean fatal-class F1. Imputation, scaling, and encoding are fitted inside each CV fold. The selected models are evaluated once on the untouched test set:
+The script reserves a stratified 20% test set before any model selection. On the remaining 80%, it uses five-fold stratified cross-validation and grid search to tune each pipeline by mean fatal-class F1 (`mean ± sd` reported). Imputation, scaling, and encoding are fitted inside each CV fold. The selected models are evaluated once on the untouched test set:
 
-- Logistic Regression
-- Decision Tree
+- Logistic Regression (`class_weight='balanced'`)
+- Decision Tree (`class_weight='balanced'`)
 - k-Nearest Neighbors (k-NN)
 - Gaussian Naive Bayes
 
-The most-frequent baseline predicts the training-set majority class for every test record. Reported held-out metrics include accuracy, fatal-class precision, fatal-class recall, fatal-class F1-score, ROC-AUC, false-positive/false-negative counts, and a confusion matrix. The metrics CSV also records the best mean CV F1 and selected hyperparameters. Recall is highlighted because missed fatal events are important to identify in sparse, noisy event catalogs.
+Two reference baselines are evaluated on the exact same splits: a **most-frequent baseline** (`DummyClassifier(strategy='most_frequent')`) predicting non-fatal for every event, and a **stratified prior baseline** (`DummyClassifier(strategy='stratified')`) sampling predictions from the training class prior. Held-out metrics include accuracy, fatal-class precision, recall, F1-score (with 1,000-resample 95% bootstrap CIs), ROC-AUC (with 95% bootstrap CIs), false-positive/false-negative counts, and confusion matrices. The pipeline also evaluates a **time-ordered temporal split** (train 2007–2014, test 2015–2016), **country-grouped 5-fold CV**, **spatial-cluster 3-fold CV**, **per-country subgroup metrics**, **cluster profile tables**, and a **feature ablation study** (`Spatial Only`, `Temporal + Trigger`, and `Full Features`).
 
 ### 9. Evaluation and visualization
 
@@ -146,21 +146,20 @@ The pipeline prints model-level classification reports and a comparison table, t
 
 ## 📄 Illustrative experiment
 
-The current catalog run retains **1,845** South Asian rainfall-triggered event records. Fatality counts are unknown for 345 records, so the classification uses the remaining **1,500 known labels**: 1,200 training events for five-fold CV/grid search and an untouched 300-event test set. The test set contains 180 non-fatal and 120 fatal events.
+The current catalog run retains **1,845** South Asian rainfall-triggered event records. Fatality counts are unknown for 345 records, so classification uses the remaining **1,500 known labels** (601 fatal [40.1%] vs. 899 non-fatal [59.9%]): 1,200 training events for five-fold CV/grid search and an untouched 300-event test set (180 non-fatal, 120 fatal).
 
-| Classifier | Best CV F1 | Test accuracy | Fatal precision | Fatal recall | Fatal F1 | ROC-AUC | False negatives | False positives |
+| Classifier | CV F1 (mean ± sd) | Test accuracy | Fatal precision | Fatal recall | Fatal F1 [95% CI] | ROC-AUC [95% CI] | FN | FP |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Most-frequent baseline | 0.0000 | 0.6000 | 0.0000 | 0.0000 | 0.0000 | 0.5000 | 120 | 0 |
-| Logistic regression | 0.4413 | 0.6267 | 0.5435 | 0.4167 | 0.4717 | 0.5930 | 70 | 42 |
-| Decision tree | **0.5881** | **0.6567** | 0.5486 | **0.8000** | **0.6508** | **0.7104** | **24** | 79 |
-| k-NN | 0.5113 | 0.6433 | 0.5596 | 0.5083 | 0.5328 | 0.6664 | 59 | 48 |
-| Gaussian Naive Bayes | 0.2489 | 0.6200 | **0.6000** | 0.1500 | 0.2400 | 0.6207 | 102 | 12 |
+| Most-frequent baseline | 0.0000 ± 0.0000 | 0.6000 | 0.0000 | 0.0000 | 0.0000 [0.000, 0.000] | 0.5000 [0.500, 0.500] | 120 | 0 |
+| Stratified prior baseline | 0.4163 ± 0.0322 | 0.5633 | 0.4553 | 0.4667 | 0.4609 [0.376, 0.533] | 0.5472 [0.487, 0.604] | 64 | 67 |
+| Logistic regression | 0.4413 ± 0.0406 | 0.6267 | 0.5435 | 0.4167 | 0.4717 [0.390, 0.560] | 0.5930 [0.527, 0.666] | 70 | 42 |
+| Decision tree | **0.5881 ± 0.0206** | **0.6567** | 0.5486 | **0.8000** | **0.6508 [0.581, 0.711]** | **0.7104 [0.652, 0.767]** | **24** | 79 |
+| k-NN | 0.5113 ± 0.0529 | 0.6433 | 0.5596 | 0.5083 | 0.5328 [0.447, 0.610] | 0.6664 [0.605, 0.729] | 59 | 48 |
+| Gaussian Naive Bayes | 0.2489 ± 0.0478 | 0.6200 | **0.6000** | 0.1500 | 0.2400 [0.156, 0.329] | 0.6207 [0.556, 0.686] | 102 | 12 |
 
-The decision tree improves substantially over the majority baseline (fatal recall 0.8000 vs. 0 and fatal F1 0.6508 vs. 0), while flagging 79 non-fatal events as fatal. Gaussian Naive Bayes produces fewer false alarms (12) but misses 102 of 120 fatal events. This threshold-dependent tradeoff shows why accuracy alone is inadequate here. The `classification_error_analysis.csv` file lists each held-out false positive and false negative with its input features for further review. The feature set lacks terrain, rainfall intensity, geology, and exposure, so the experiment cannot establish the causes of individual mistakes.
+On this random split, the decision tree improves cleanly over both the majority baseline and the stratified prior baseline (fatal recall 0.8000, fatal F1 0.6508 [0.581, 0.711], ROC-AUC 0.7104 [0.652, 0.767]), while flagging 79 non-fatal events as fatal. However, under a **time-ordered split** (2007–2014 train, 2015–2016 test), Decision Tree F1 drops to **0.5143** (ROC-AUC **0.6059**), and under **spatial-cluster 3-fold CV** all models drop near random ranking (ROC-AUC **0.4793–0.5284**), demonstrating that random-split performance relies heavily on local spatial reporting base rates.
 
-With three coordinate clusters, the silhouette scores are **0.6070** for K-means and **0.5728** for agglomerative clustering. Classifier scores describe this particular random split and feature set, not a test of transfer to future periods or unseen regions and not a definitive map of landslide risk.
-
-The [survey article](LANDSLIDE_ML_SURVEY.md) gives the complete experiment protocol, results, interpretation, limitations, and references.
+With three coordinate clusters, the silhouette scores are **0.6070** for K-means and **0.5728** for agglomerative clustering. Complete cluster profiles (`spatial_cluster_profiles.csv`), spatio-temporal validation (`validation_protocols.csv`), per-country subgroup metrics (`per_country_performance.csv`), and feature ablations (`feature_ablation.csv`) are documented in [`LANDSLIDE_ML_SURVEY.md`](LANDSLIDE_ML_SURVEY.md) and [`Landslide_ML_Survey_Report.pdf`](Landslide_ML_Survey_Report.pdf).
 
 ## 🧮 Mathematical methods and calculations
 
@@ -347,7 +346,13 @@ git clone https://github.com/roshan801302/landslide-analysis-south-asia.git
 cd landslide-analysis-south-asia
 ```
 
-The analysis script does **not** download the catalog. For the reported real-data results, obtain the NASA [Global Landslide Catalog export](https://catalog.data.gov/dataset/global-landslide-catalog-export) and make sure the CSV is present as:
+The analysis script does **not** download the catalog automatically. For the reported real-data results, obtain the NASA [Global Landslide Catalog export](https://catalog.data.gov/dataset/global-landslide-catalog-export) (U.S. Government / NASA Open Data, **Public Domain**; local snapshot included and accessed November 1, 2026) or run the helper script:
+
+```bash
+python download_glc_data.py
+```
+
+Make sure the CSV is present as:
 
 ```text
 Global_Landslide_Catalog_Export_rows.csv
@@ -385,7 +390,7 @@ cd results
 python ../run_landslide_analysis.py
 ```
 
-Alternatively, run from the repository root with `python run_landslide_analysis.py`; this writes to and replaces output files in that directory. The script runs EDA, monthly trend validation/projection, seasonal and coordinate clustering, classifier tuning, and held-out evaluation in one invocation. There is one analysis script; the PDF/DOCX report files are reference documents and are not generated by this command.
+Alternatively, run from the repository root with `python run_landslide_analysis.py`; this writes to and replaces output files in that directory. The script runs EDA, monthly trend validation/projection, seasonal and coordinate clustering, multi-protocol classifier tuning (random stratified, temporal, country-grouped, spatial-cluster-grouped), per-country subgroup analysis, feature ablation, and held-out evaluation in one invocation. `Landslide_ML_Survey_Report.pdf` is the publication-ready PDF report compiled from the survey and latest script outputs.
 
 ### 4. Check the reproduced run
 
@@ -419,14 +424,20 @@ All runtime dependencies are declared and version-pinned in [`requirements.txt`]
 ```text
 .
 ├── run_landslide_analysis.py          # End-to-end analysis pipeline
+├── download_glc_data.py               # Download / SHA-256 verification helper for NASA GLC CSV
 ├── requirements.txt                   # Reproducible, pinned runtime dependencies
-├── Global_Landslide_Catalog_Export_rows.csv  # Optional input dataset
+├── Global_Landslide_Catalog_Export_rows.csv  # NASA GLC snapshot (Public Domain)
 ├── LANDSLIDE_ML_SURVEY.md             # Focused ML survey and illustrative experiment
+├── Landslide_ML_Survey_Report.pdf     # Publication-formatted survey & experiment PDF report
 ├── processed_landslide_data.csv       # Generated processed data
 ├── landslide_monthly_forecast.csv     # Generated seasonal-baseline forecast
 ├── country_seasonal_clusters.csv      # Generated country seasonal profiles
-├── classification_metrics.csv        # Generated classifier metrics
-├── classification_error_analysis.csv # Held-out misclassified events
+├── spatial_cluster_profiles.csv       # Generated K-means cluster counts, countries & fatality rates
+├── classification_metrics.csv         # Generated classifier metrics (CV mean±sd & 95% CIs)
+├── validation_protocols.csv           # Random, temporal, country-grouped & spatial-cluster CV
+├── per_country_performance.csv        # Held-out classifier metrics by country
+├── feature_ablation.csv               # Spatial-only vs. temporal+trigger vs. full features
+├── classification_error_analysis.csv  # Held-out misclassified events
 ├── landslide_monthly_forecast.png     # Generated time-series visualization
 ├── landslide_forecast_residuals.png   # Generated time-series residual diagnostics
 ├── landslide_eda_distributions.png    # Generated EDA distributions
